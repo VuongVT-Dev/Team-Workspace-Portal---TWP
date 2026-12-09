@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { meetingApi } from '../api/meetingApi';
 import { authApi } from '../api/authApi';
 import LucianDropdown from '../components/lucian/LucianDropdown';
-import { useAuth } from '../context/AuthContext';
 import {
   Video,
   ExternalLink,
@@ -10,17 +9,15 @@ import {
   Clock,
   FileText,
   Users,
-  CheckCircle,
   CheckCircle2,
   Save,
   Calendar,
   X,
   XCircle,
-  User
+  User,
 } from 'lucide-react';
 
 const MeetingPage = () => {
-  const { user: currentUser } = useAuth();
   const [meetings, setMeetings] = useState([]);
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -82,7 +79,8 @@ const MeetingPage = () => {
         googleMeetLink,
         startTime,
         durationMinutes: Number(durationMinutes),
-        takeNoteContent: '### Biên bản cuộc họp:\n- Nội dung thảo luận:\n- Quyết định:\n- Việc cần làm tiếp theo (TODO):',
+        takeNoteContent:
+          '### Biên bản cuộc họp:\n- Nội dung thảo luận:\n- Quyết định:\n- Việc cần làm tiếp theo:',
       });
       fetchMeetings();
       setShowCreateModal(false);
@@ -98,7 +96,7 @@ const MeetingPage = () => {
       await meetingApi.updateNotes(selectedMeeting.id, {
         takeNoteContent: activeNoteContent,
       });
-      alert('Đã lưu biên bản cuộc họp thành công!');
+      alert('Đã lưu biên bản cuộc họp');
       fetchMeetings();
     } catch (err) {
       alert(err.response?.data?.message || 'Lỗi khi lưu ghi chú');
@@ -116,7 +114,7 @@ const MeetingPage = () => {
         loggedMinutes: Number(logMinutes),
         contributionNote: logNote,
       });
-      alert('Đã cập nhật logtime họp thành công!');
+      alert('Đã cập nhật logtime tham dự');
       fetchMeetings();
       setLogNote('');
     } catch (err) {
@@ -124,100 +122,169 @@ const MeetingPage = () => {
     }
   };
 
+  const resolveAttendanceBadge = (status) => {
+    if (status === 'PRESENT') {
+      return {
+        label: 'Có mặt',
+        style: {
+          backgroundColor: 'var(--twp-positive-soft)',
+          color: 'var(--twp-positive)',
+          borderColor: 'var(--twp-positive-line)',
+        },
+      };
+    }
+    if (status === 'LATE') {
+      return {
+        label: 'Vào trễ',
+        style: {
+          backgroundColor: 'var(--twp-warning-soft)',
+          color: 'var(--twp-warning)',
+          borderColor: 'var(--twp-warning-line)',
+        },
+      };
+    }
+    return {
+      label: 'Vắng',
+      style: {
+        backgroundColor: 'var(--twp-danger-soft)',
+        color: 'var(--twp-danger)',
+        borderColor: 'var(--twp-danger-line)',
+      },
+    };
+  };
+
   return (
-    <div className="space-y-6">
-      {/* 1. Quick Meet Banner */}
-      <div className="bg-gradient-to-r from-indigo-700 via-indigo-600 to-violet-700 text-white p-6 rounded-2xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center shrink-0">
-            <Video className="w-6 h-6 text-white" />
+    <div className="twp-page-enter space-y-6">
+      {/* Page Header + Meeting Room Strip (Quiet Graphite Card — no violet gradient) */}
+      <div className="twp-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start gap-4 min-w-0">
+          <div
+            className="w-10 h-10 rounded-lg border flex items-center justify-center shrink-0"
+            style={{
+              backgroundColor: 'var(--twp-accent-soft)',
+              borderColor: 'var(--twp-accent-line)',
+              color: 'var(--twp-accent-ink)',
+            }}
+          >
+            <Video className="w-4 h-4" strokeWidth={1.5} />
           </div>
-          <div>
-            <h3 className="font-bold text-base">Phòng Họp Của Nhóm</h3>
-            <p className="text-xs text-indigo-100 font-mono mt-0.5 truncate max-w-md">
-              {googleMeetLink}
+          <div className="min-w-0">
+            <h2 className="text-[18px] font-medium leading-6" style={{ color: 'var(--twp-text)' }}>
+              Phòng họp & Biên bản nhóm
+            </h2>
+            <p
+              className="text-[13px] font-mono mt-1 truncate max-w-md"
+              style={{ color: 'var(--twp-text-muted)' }}
+            >
+              {selectedMeeting?.googleMeetLink || googleMeetLink}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <a
-            href={googleMeetLink}
+            href={selectedMeeting?.googleMeetLink || googleMeetLink}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-2 px-5 py-2.5 bg-white text-indigo-700 hover:bg-indigo-50 font-bold rounded-xl text-xs shadow-lg transition"
+            className="twp-btn-primary"
           >
-            <span>Vào phòng họp ngay</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Vào phòng họp</span>
+            <ExternalLink className="w-4 h-4" strokeWidth={1.5} />
           </a>
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-indigo-500/30 hover:bg-indigo-500/50 border border-white/20 text-white font-semibold rounded-xl text-xs transition"
-          >
-            <Plus className="w-3.5 h-3.5" />
+          <button onClick={() => setShowCreateModal(true)} className="twp-btn-secondary">
+            <Plus className="w-4 h-4" strokeWidth={1.5} />
             <span>Tạo buổi họp</span>
           </button>
         </div>
       </div>
 
-      {/* Main Grid: Meeting list (Left) + Detail/Notes/Logtime (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
+      {/* Main Grid: Meeting list (Left 4 cols) + Notes & Logtime (Right 8 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Meeting List */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h4 className="font-bold text-slate-800 text-xs uppercase tracking-wider">
-              Danh Sách Buổi Họp ({meetings.length})
-            </h4>
+        <div className="lg:col-span-4 twp-card p-4 space-y-3 self-start">
+          <div
+            className="flex items-center justify-between pb-3 border-b"
+            style={{ borderColor: 'var(--twp-line)' }}
+          >
+            <h3 className="text-[14px] font-medium" style={{ color: 'var(--twp-text)' }}>
+              Danh sách buổi họp
+            </h3>
+            <span
+              className="font-mono text-[12px] twp-tabular"
+              style={{ color: 'var(--twp-text-muted)' }}
+            >
+              {loading ? '—' : meetings.length}
+            </span>
           </div>
 
           <div className="space-y-2 max-h-[600px] overflow-y-auto">
-            {meetings.map((m) => {
-              const isSelected = selectedMeeting?.id === m.id;
-              return (
-                <div
-                  key={m.id}
-                  onClick={() => handleSelectMeeting(m)}
-                  className={`p-3 rounded-xl border text-xs cursor-pointer transition ${isSelected
-                      ? 'border-indigo-600 bg-indigo-50/60 shadow-sm'
-                      : 'border-slate-200 hover:bg-slate-50'
-                    }`}
-                >
-                  <div className="font-bold text-slate-800 line-clamp-1">{m.title}</div>
-                  <div className="flex items-center gap-2 text-slate-400 font-mono text-[10px] mt-1">
-                    <Calendar className="w-3 h-3" />
-                    <span>{new Date(m.startTime).toLocaleString('vi-VN')}</span>
+            {meetings.length === 0 && !loading ? (
+              <div
+                className="py-8 text-center text-[13px]"
+                style={{ color: 'var(--twp-text-muted)' }}
+              >
+                Chưa có buổi họp nào
+              </div>
+            ) : (
+              meetings.map((m) => {
+                const isSelected = selectedMeeting?.id === m.id;
+                return (
+                  <div
+                    key={m.id}
+                    onClick={() => handleSelectMeeting(m)}
+                    className="p-3 rounded-md border cursor-pointer transition-colors duration-150 space-y-2"
+                    style={{
+                      backgroundColor: isSelected ? 'var(--twp-accent-soft)' : 'var(--twp-card)',
+                      borderColor: isSelected ? 'var(--twp-accent-line)' : 'var(--twp-line)',
+                    }}
+                  >
+                    <div
+                      className="text-[13px] font-medium leading-5 line-clamp-1"
+                      style={{ color: 'var(--twp-text)' }}
+                    >
+                      {m.title}
+                    </div>
+                    <div
+                      className="flex items-center gap-1.5 font-mono text-[12px] twp-tabular"
+                      style={{ color: 'var(--twp-text-muted)' }}
+                    >
+                      <Calendar className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                      <span>{new Date(m.startTime).toLocaleString('vi-VN')}</span>
+                    </div>
+                    <div
+                      className="flex items-center justify-between pt-2 border-t text-[12px] font-mono twp-tabular"
+                      style={{ borderColor: 'var(--twp-line)' }}
+                    >
+                      <span style={{ color: 'var(--twp-text-muted)' }}>{m.durationMinutes} phút</span>
+                      <span style={{ color: 'var(--twp-accent-ink)' }}>
+                        Logtime: {m.totalLoggedMinutes || 0}p
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between mt-2 pt-1 border-t border-slate-100/80 text-[10px]">
-                    <span className="text-slate-500">Thời lượng: {m.durationMinutes}p</span>
-                    <span className="font-semibold text-indigo-600">
-                      Tổng logtime: {m.totalLoggedMinutes || 0}p
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
         </div>
 
         {/* Right Column: Selected Meeting Notes & Attendance Logtime */}
         {selectedMeeting ? (
-          <div className="lg:col-span-2 space-y-6">
-
+          <div className="lg:col-span-8 space-y-6">
             {/* Note Editor */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-              <div className="flex items-center justify-between">
+            <div className="twp-card p-6 space-y-4">
+              <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-indigo-600" />
-                  <h4 className="font-bold text-slate-800 text-sm">
-                    Biên Bản Cuộc Họp (Take-note Markdown)
+                  <FileText
+                    className="w-4 h-4 shrink-0"
+                    style={{ color: 'var(--twp-text-muted)' }}
+                    strokeWidth={1.5}
+                  />
+                  <h4 className="text-[15px] font-medium" style={{ color: 'var(--twp-text)' }}>
+                    Biên bản cuộc họp (Markdown)
                   </h4>
                 </div>
-                <button
-                  onClick={handleSaveNotes}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-sm transition"
-                >
-                  <Save className="w-3.5 h-3.5" />
+                <button onClick={handleSaveNotes} className="twp-btn-primary h-8 px-3 text-[12px]">
+                  <Save className="w-3.5 h-3.5" strokeWidth={1.5} />
                   <span>Lưu ghi chú</span>
                 </button>
               </div>
@@ -226,68 +293,102 @@ const MeetingPage = () => {
                 rows={7}
                 value={activeNoteContent}
                 onChange={(e) => setActiveNoteContent(e.target.value)}
-                placeholder="Ghi nhận nội dung thảo luận, phân công việc tiếp theo..."
-                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                placeholder="Ghi nhận nội dung thảo luận, quyết định và công việc tiếp theo"
+                className="twp-textarea font-mono text-[13px]"
               />
             </div>
 
             {/* Attendance & Logtime */}
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-              <div className="flex items-center justify-between">
+            <div className="twp-card p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-indigo-600" />
-                  <h4 className="font-bold text-slate-800 text-sm">
-                    Điểm Danh & Ghi Nhận Logtime Tham Dự
+                  <Users
+                    className="w-4 h-4 shrink-0"
+                    style={{ color: 'var(--twp-text-muted)' }}
+                    strokeWidth={1.5}
+                  />
+                  <h4 className="text-[15px] font-medium" style={{ color: 'var(--twp-text)' }}>
+                    Điểm danh & Logtime tham dự
                   </h4>
                 </div>
-                <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">
-                  Tổng thời gian: {selectedMeeting.totalLoggedMinutes || 0} phút
+                <span
+                  className="font-mono text-[13px] font-medium twp-tabular"
+                  style={{ color: 'var(--twp-accent-ink)' }}
+                >
+                  Tổng: {selectedMeeting.totalLoggedMinutes || 0} phút
                 </span>
               </div>
 
               {/* Attendance Table */}
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+              <div className="overflow-x-auto border rounded-md" style={{ borderColor: 'var(--twp-line)' }}>
+                <table className="w-full text-left text-[13px] border-collapse">
                   <thead>
-                    <tr className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                      <th className="py-2.5 px-3">Thành viên</th>
-                      <th className="py-2.5 px-3">Trạng thái</th>
-                      <th className="py-2.5 px-3">Số phút họp</th>
-                      <th className="py-2.5 px-3">Ghi chú đóng góp</th>
+                    <tr
+                      className="border-b text-[12px] font-medium"
+                      style={{
+                        backgroundColor: 'var(--twp-raised)',
+                        borderColor: 'var(--twp-line)',
+                        color: 'var(--twp-text-muted)',
+                      }}
+                    >
+                      <th className="py-3 px-4 font-medium">Thành viên</th>
+                      <th className="py-3 px-4 font-medium">Trạng thái</th>
+                      <th className="py-3 px-4 font-medium text-right">Thời lượng</th>
+                      <th className="py-3 px-4 font-medium">Ghi chú đóng góp</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y" style={{ borderColor: 'var(--twp-line)' }}>
                     {selectedMeeting.logs && selectedMeeting.logs.length > 0 ? (
-                      selectedMeeting.logs.map((log) => (
-                        <tr key={log.id} className="hover:bg-slate-50/70">
-                          <td className="py-2.5 px-3 font-semibold text-slate-800 flex items-center gap-2">
-                            <img
-                              src={log.user?.avatarUrl || `https://api.dicebear.com/7.x/bottts/svg?seed=${log.user?.username}`}
-                              alt={log.user?.fullName}
-                              className="w-5 h-5 rounded-full"
-                            />
-                            <span>{log.user?.fullName}</span>
-                          </td>
-                          <td className="py-2.5 px-3">
-                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${log.attendanceStatus === 'PRESENT' ? 'bg-emerald-100 text-emerald-800' :
-                                log.attendanceStatus === 'LATE' ? 'bg-amber-100 text-amber-800' :
-                                  'bg-rose-100 text-rose-800'
-                              }`}>
-                              {log.attendanceStatus}
-                            </span>
-                          </td>
-                          <td className="py-2.5 px-3 font-mono font-bold text-indigo-600">
-                            {log.loggedMinutes} phút
-                          </td>
-                          <td className="py-2.5 px-3 text-slate-500">
-                            {log.contributionNote || '-'}
-                          </td>
-                        </tr>
-                      ))
+                      selectedMeeting.logs.map((log) => {
+                        const att = resolveAttendanceBadge(log.attendanceStatus);
+                        return (
+                          <tr
+                            key={log.id}
+                            style={{ borderColor: 'var(--twp-line)' }}
+                            className="transition-colors duration-150 hover:bg-[var(--twp-raised)]"
+                          >
+                            <td className="py-3 px-4 font-medium" style={{ color: 'var(--twp-text)' }}>
+                              <div className="flex items-center gap-2">
+                                <img
+                                  src={
+                                    log.user?.avatarUrl ||
+                                    `https://api.dicebear.com/7.x/bottts/svg?seed=${log.user?.username}`
+                                  }
+                                  alt={log.user?.fullName}
+                                  className="w-6 h-6 rounded-full object-cover border shrink-0"
+                                  style={{ borderColor: 'var(--twp-line)' }}
+                                />
+                                <span>{log.user?.fullName}</span>
+                              </div>
+                            </td>
+                            <td className="py-3 px-4">
+                              <span
+                                className="inline-flex items-center px-2 py-0.5 rounded-md border text-[12px] font-medium"
+                                style={att.style}
+                              >
+                                {att.label}
+                              </span>
+                            </td>
+                            <td
+                              className="py-3 px-4 text-right font-mono twp-tabular font-medium"
+                              style={{ color: 'var(--twp-text)' }}
+                            >
+                              {log.loggedMinutes} phút
+                            </td>
+                            <td className="py-3 px-4" style={{ color: 'var(--twp-text-2)' }}>
+                              {log.contributionNote || '—'}
+                            </td>
+                          </tr>
+                        );
+                      })
                     ) : (
                       <tr>
-                        <td colSpan="4" className="py-4 text-center text-slate-400 italic">
-                          Chưa có thành viên nào được ghi nhận logtime.
+                        <td
+                          colSpan="4"
+                          className="py-6 text-center text-[13px]"
+                          style={{ color: 'var(--twp-text-muted)' }}
+                        >
+                          Chưa có thành viên nào được ghi nhận logtime
                         </td>
                       </tr>
                     )}
@@ -295,8 +396,12 @@ const MeetingPage = () => {
                 </table>
               </div>
 
-              {/* Form Ghi Logtime Nhanh */}
-              <form onSubmit={handleLogAttendance} className="pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-4 gap-2 text-xs">
+              {/* Quick Logtime Form */}
+              <form
+                onSubmit={handleLogAttendance}
+                className="pt-4 border-t grid grid-cols-1 md:grid-cols-4 gap-3 items-center"
+                style={{ borderColor: 'var(--twp-line)' }}
+              >
                 <div>
                   <LucianDropdown
                     value={String(logUserId)}
@@ -304,7 +409,7 @@ const MeetingPage = () => {
                     fullWidth
                     compact
                     showDot
-                    placeholder="-- Chọn thành viên --"
+                    placeholder="Chọn thành viên"
                     ariaLabel="Chọn thành viên điểm danh"
                     options={members.map((m) => ({
                       value: String(m.id),
@@ -340,7 +445,7 @@ const MeetingPage = () => {
                     placeholder="Số phút"
                     min="0"
                     required
-                    className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"
+                    className="twp-input font-mono twp-tabular"
                   />
                 </div>
 
@@ -350,93 +455,102 @@ const MeetingPage = () => {
                     value={logNote}
                     onChange={(e) => setLogNote(e.target.value)}
                     placeholder="Ghi chú đóng góp"
-                    className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg"
+                    className="twp-input"
                   />
-                  <button
-                    type="submit"
-                    className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shrink-0"
-                  >
+                  <button type="submit" className="twp-btn-primary shrink-0">
                     Ghi
                   </button>
                 </div>
               </form>
             </div>
-
           </div>
         ) : null}
       </div>
 
       {/* Modal Tạo Buổi Họp Mới */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-              <h4 className="font-bold text-slate-800 text-sm">Lên Lịch Buổi Họp Mới</h4>
-              <button onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg" aria-label="Đóng">
-                <X className="w-4 h-4" />
+        <div className="twp-modal-backdrop">
+          <div className="twp-modal max-w-md">
+            <div
+              className="px-6 py-4 border-b flex items-center justify-between"
+              style={{
+                backgroundColor: 'var(--twp-raised)',
+                borderColor: 'var(--twp-line)',
+              }}
+            >
+              <h4 className="text-[15px] font-medium" style={{ color: 'var(--twp-text)' }}>
+                Lên lịch buổi họp mới
+              </h4>
+              <button
+                onClick={() => setShowCreateModal(false)}
+                className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors duration-150 hover:bg-[var(--twp-card)]"
+                style={{ color: 'var(--twp-text-muted)' }}
+                aria-label="Đóng"
+              >
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
-            <form onSubmit={handleCreateMeeting} className="p-6 space-y-4 text-xs">
+            <form onSubmit={handleCreateMeeting} className="p-6 space-y-4">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Tiêu đề buổi họp *</label>
+                <label className="twp-label">Tiêu đề buổi họp *</label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
-                  placeholder="VD: Họp Sprint Review Giai Đoạn 2"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  placeholder="Ví dụ: Họp Sprint Review Giai đoạn 2"
+                  className="twp-input"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Đường dẫn Google Meet *</label>
+                <label className="twp-label">Đường dẫn Google Meet *</label>
                 <input
                   type="text"
                   value={googleMeetLink}
                   onChange={(e) => setGoogleMeetLink(e.target.value)}
                   required
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                  className="twp-input font-mono"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Thời gian bắt đầu *</label>
+                  <label className="twp-label">Thời gian bắt đầu *</label>
                   <input
                     type="datetime-local"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
                     required
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    className="twp-input font-mono twp-tabular"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Thời lượng (phút) *</label>
+                  <label className="twp-label">Thời lượng (phút) *</label>
                   <input
                     type="number"
                     value={durationMinutes}
                     onChange={(e) => setDurationMinutes(e.target.value)}
                     min="15"
                     required
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                    className="twp-input font-mono twp-tabular"
                   />
                 </div>
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
+              <div
+                className="pt-4 flex items-center justify-end gap-2 border-t"
+                style={{ borderColor: 'var(--twp-line)' }}
+              >
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 font-semibold text-slate-600 hover:bg-slate-100 rounded-xl"
+                  className="twp-btn-secondary"
                 >
                   Hủy
                 </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md transition"
-                >
-                  Tạo Buổi Họp
+                <button type="submit" className="twp-btn-primary">
+                  Tạo buổi họp
                 </button>
               </div>
             </form>

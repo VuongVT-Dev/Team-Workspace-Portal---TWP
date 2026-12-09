@@ -5,7 +5,6 @@ import { TASK_TYPES } from '../../utils/taskHelpers';
 import LucianDropdown from '../lucian/LucianDropdown';
 import {
   X,
-  Plus,
   AlertCircle,
   Paperclip,
   Upload,
@@ -104,7 +103,6 @@ const CreateTaskModal = ({ isOpen, onClose, onCreated, phases }) => {
       await workspaceApi.createTask(payload);
       onCreated();
       onClose();
-      // Reset form
       setTaskCode('');
       setTitle('');
       setDescription('');
@@ -113,68 +111,87 @@ const CreateTaskModal = ({ isOpen, onClose, onCreated, phases }) => {
       setAttachmentName('');
       setAssigneeId('');
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể tạo task. Kiểm tra lại quyền hoặc thông tin nhập.');
+      setError(
+        err.response?.data?.message || 'Không thể tạo công việc. Kiểm tra lại quyền hoặc thông tin nhập.'
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+    <div className="twp-modal-backdrop">
+      <div className="twp-modal max-w-2xl max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50 shrink-0">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
-              <Plus className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-800 text-base">Tạo Task Mới</h3>
-              <p className="text-[11px] text-slate-400">Task vừa tạo sẽ tự động vào trạng thái Back Log</p>
-            </div>
+        <div
+          className="px-6 py-4 border-b flex items-center justify-between shrink-0"
+          style={{
+            backgroundColor: 'var(--twp-raised)',
+            borderColor: 'var(--twp-line)',
+          }}
+        >
+          <div>
+            <h3 className="text-[15px] font-medium" style={{ color: 'var(--twp-text)' }}>
+              Tạo công việc mới
+            </h3>
+            <p className="text-[12px] mt-0.5" style={{ color: 'var(--twp-text-muted)' }}>
+              Công việc mới sẽ bắt đầu ở trạng thái Back Log
+            </p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-            <X className="w-5 h-5" />
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors duration-150 hover:bg-[var(--twp-card)]"
+            style={{ color: 'var(--twp-text-muted)' }}
+            aria-label="Đóng"
+          >
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
         {error && (
-          <div className="mx-6 mt-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2 shrink-0">
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+          <div
+            className="mx-6 mt-4 p-3 rounded-lg border text-[13px] flex items-start gap-2 shrink-0"
+            style={{
+              backgroundColor: 'var(--twp-danger-soft)',
+              borderColor: 'var(--twp-danger-line)',
+              color: 'var(--twp-danger)',
+            }}
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
             <span>{error}</span>
           </div>
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto text-xs">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Mã Task (Tùy chọn)</label>
+              <label className="twp-label">Mã task (tùy chọn)</label>
               <input
                 type="text"
                 value={taskCode}
                 onChange={(e) => setTaskCode(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
-                placeholder="Tự sinh: TWP-XXX"
+                className="twp-input font-mono uppercase"
+                placeholder="Tự sinh TWP-XXX"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block font-semibold text-slate-700 mb-1">Tên Task *</label>
+              <label className="twp-label">Tên công việc *</label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
-                className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
-                placeholder="VD: Thiết kế giao diện Admin Dashboard"
+                className="twp-input"
+                placeholder="Ví dụ: Thiết kế API chấm điểm tiến độ Phase"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Loại Task *</label>
+              <label className="twp-label">Loại công việc *</label>
               <LucianDropdown
                 value={taskType}
                 onChange={(val) => setTaskType(val)}
@@ -182,12 +199,22 @@ const CreateTaskModal = ({ isOpen, onClose, onCreated, phases }) => {
                 showDot
                 ariaLabel="Chọn loại Task"
                 options={TASK_TYPES.map((t, idx) => {
-                  const icons = [<FileText />, <PenTool />, <BarChart3 />, <Code2 />, <FlaskConical />, <Presentation />, <Sparkles />];
+                  const icons = [
+                    <FileText />,
+                    <PenTool />,
+                    <BarChart3 />,
+                    <Code2 />,
+                    <FlaskConical />,
+                    <Presentation />,
+                    <Sparkles />,
+                  ];
                   return {
                     value: t.id,
                     label: t.label,
                     desc: t.fullLabel,
-                    colorClass: ['u413-c3', 'u413-c1', 'u413-c2', 'u413-c1', 'u413-c4', 'u413-c2', 'u413-c0'][idx % 7],
+                    colorClass: ['u413-c3', 'u413-c1', 'u413-c2', 'u413-c1', 'u413-c4', 'u413-c2', 'u413-c0'][
+                      idx % 7
+                    ],
                     icon: icons[idx % icons.length],
                   };
                 })}
@@ -195,18 +222,18 @@ const CreateTaskModal = ({ isOpen, onClose, onCreated, phases }) => {
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Giai đoạn (Phase) *</label>
+              <label className="twp-label">Giai đoạn (Phase) *</label>
               <LucianDropdown
                 value={String(phaseId)}
                 onChange={(val) => setPhaseId(val)}
                 fullWidth
                 showDot
-                placeholder="Chọn Phase..."
+                placeholder="Chọn Phase"
                 ariaLabel="Chọn giai đoạn Phase"
                 options={phases.map((p) => ({
                   value: String(p.id),
                   label: p.name,
-                  desc: `Phase ${p.displayOrder} · ${p.progressPercentage ?? 0}% DONE`,
+                  desc: `Phase ${p.displayOrder} · ${p.progressPercentage ?? 0}% hoàn tất`,
                   colorClass: 'u413-c1',
                   icon: <Layers />,
                 }))}
@@ -214,7 +241,7 @@ const CreateTaskModal = ({ isOpen, onClose, onCreated, phases }) => {
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Độ khó</label>
+              <label className="twp-label">Độ khó</label>
               <LucianDropdown
                 value={difficulty}
                 onChange={(val) => setDifficulty(val)}
@@ -230,11 +257,9 @@ const CreateTaskModal = ({ isOpen, onClose, onCreated, phases }) => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
-                Người nhận Task <span className="text-slate-400 font-normal">(Trống = tự nhận)</span>
-              </label>
+              <label className="twp-label">Người nhận (trống để mở)</label>
               <LucianDropdown
                 value={String(assigneeId)}
                 onChange={(val) => setAssigneeId(val)}
@@ -246,7 +271,7 @@ const CreateTaskModal = ({ isOpen, onClose, onCreated, phases }) => {
                   {
                     value: '',
                     label: 'Chưa chỉ định (Mở)',
-                    desc: 'Thành viên có thể bấm Nhận Task',
+                    desc: 'Thành viên có thể bấm Nhận task',
                     colorClass: 'u413-c0',
                     icon: <UserPlus />,
                   },
@@ -262,89 +287,88 @@ const CreateTaskModal = ({ isOpen, onClose, onCreated, phases }) => {
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Start Date *</label>
+              <label className="twp-label">Ngày bắt đầu *</label>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 required
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+                className="twp-input font-mono twp-tabular"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">End Date *</label>
+              <label className="twp-label">Hạn hoàn thành *</label>
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 required
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+                className="twp-input font-mono twp-tabular"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Mô tả Task</label>
+            <label className="twp-label">Mô tả yêu cầu</label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
-              placeholder="Mô tả chi tiết yêu cầu công việc, tiêu chí hoàn thành..."
+              className="twp-textarea"
+              placeholder="Yêu cầu chi tiết và tiêu chí hoàn thành"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Tệp đính kèm (Upload hoặc Link)</label>
+              <label className="twp-label">Tệp đính kèm</label>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={attachmentUrl}
                   onChange={(e) => setAttachmentUrl(e.target.value)}
-                  className="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
-                  placeholder="Dán link hoặc tải tệp..."
+                  className="twp-input flex-1"
+                  placeholder="Đường dẫn hoặc tải tệp"
                 />
-                <label className="inline-flex items-center gap-1 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold cursor-pointer transition shrink-0">
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>{uploading ? '...' : 'Tải lên'}</span>
+                <label className="twp-btn-secondary cursor-pointer shrink-0">
+                  <Upload className="w-4 h-4" strokeWidth={1.5} />
+                  <span>{uploading ? 'Đang tải' : 'Tải lên'}</span>
                   <input type="file" onChange={handleFileUpload} className="hidden" />
                 </label>
               </div>
               {attachmentName && (
-                <p className="mt-1 text-[11px] text-indigo-600 flex items-center gap-1">
-                  <Paperclip className="w-3 h-3" /> {attachmentName}
+                <p
+                  className="mt-1.5 text-[12px] flex items-center gap-1.5"
+                  style={{ color: 'var(--twp-accent-ink)' }}
+                >
+                  <Paperclip className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                  <span className="truncate">{attachmentName}</span>
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Lưu ý</label>
+              <label className="twp-label">Lưu ý kỹ thuật</label>
               <textarea
                 rows={2}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
-                placeholder="Ghi chú quan trọng, ràng buộc kỹ thuật..."
+                className="twp-textarea"
+                placeholder="Ghi chú quan trọng hoặc ràng buộc"
               />
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition"
-            >
+          <div
+            className="pt-4 border-t flex items-center justify-end gap-2"
+            style={{ borderColor: 'var(--twp-line)' }}
+          >
+            <button type="button" onClick={onClose} className="twp-btn-secondary">
               Hủy
             </button>
-            <button
-              type="submit"
-              disabled={loading || uploading}
-              className="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md shadow-indigo-600/30 transition disabled:opacity-50"
-            >
-              {loading ? 'Đang tạo...' : 'Tạo Task (Back Log)'}
+            <button type="submit" disabled={loading || uploading} className="twp-btn-primary">
+              {loading ? 'Đang tạo' : 'Tạo công việc'}
             </button>
           </div>
         </form>

@@ -62,36 +62,46 @@ const WorkspacePage = () => {
 
   const tabs = [
     { id: 1, label: 'Công việc của tôi', icon: CheckSquare, count: myTasks.length },
-    { id: 2, label: 'Bảng công việc & Nhận Task', icon: Kanban, count: tasks.length },
+    { id: 2, label: 'Bảng công việc & Nhận task', icon: Kanban, count: tasks.length },
     { id: 3, label: 'Tiến độ Phase & Review', icon: TrendingUp },
     { id: 4, label: 'Kho tài liệu', icon: FolderArchive, count: documents.length },
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="twp-page-enter space-y-6">
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-            Work Space
+        <div className="space-y-1">
+          <h2
+            className="text-[24px] font-medium leading-8"
+            style={{ color: 'var(--twp-text)' }}
+          >
+            Không gian làm việc
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Quản lý công việc của bạn - của Team
+          <p className="text-[13px] leading-5" style={{ color: 'var(--twp-text-muted)' }}>
+            Phân công, cập nhật trạng thái, duyệt bài theo Phase và lưu trữ tài liệu của nhóm
           </p>
         </div>
 
         <button
           onClick={fetchData}
           disabled={loading}
-          className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold shadow-sm transition disabled:opacity-50 self-start md:self-auto"
+          className="twp-btn-secondary self-start md:self-auto"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>Làm mới dữ liệu</span>
+          <RefreshCw
+            className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`}
+            style={{ color: 'var(--twp-text-muted)' }}
+            strokeWidth={1.5}
+          />
+          <span>Làm mới</span>
         </button>
       </div>
 
       {/* 4 Tabs Bar */}
-      <div className="flex items-center gap-2 border-b border-slate-200/80 pb-px overflow-x-auto">
+      <div
+        className="flex items-center gap-2 border-b overflow-x-auto"
+        style={{ borderColor: 'var(--twp-line)' }}
+      >
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -100,27 +110,37 @@ const WorkspacePage = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2.5 px-4 py-3 border-b-2 text-xs font-bold transition whitespace-nowrap ${isActive
-                ? 'border-indigo-600 text-indigo-600 bg-indigo-50/40 rounded-t-xl'
-                : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
-                }`}
+              className="relative flex items-center gap-2 px-3 py-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150"
+              style={{
+                color: isActive ? 'var(--twp-text)' : 'var(--twp-text-muted)',
+              }}
             >
-              <Icon className="w-4 h-4 shrink-0" />
+              <Icon
+                className="w-4 h-4 shrink-0"
+                style={{ color: isActive ? 'var(--twp-accent-ink)' : 'var(--twp-text-muted)' }}
+                strokeWidth={1.5}
+              />
               <span>{tab.label}</span>
               {tab.count !== undefined && (
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-600'
-                    }`}
+                  className="font-mono text-[12px] twp-tabular"
+                  style={{ color: isActive ? 'var(--twp-accent-ink)' : 'var(--twp-text-muted)' }}
                 >
                   {tab.count}
                 </span>
+              )}
+              {isActive && (
+                <span
+                  className="absolute bottom-0 left-0 right-0 h-0.5 rounded-t"
+                  style={{ backgroundColor: 'var(--twp-accent)' }}
+                />
               )}
             </button>
           );
         })}
       </div>
 
-      {/* Tab Contents (Stay mounted so each tab shows Lucian #439 card/row skeletons in place) */}
+      {/* Tab Contents (Lucian #439 skeletons remain mounted in place) */}
       <div>
         {activeTab === 1 && (
           <MyTasksTab

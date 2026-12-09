@@ -1,16 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { extensionApi } from '../api/extensionApi';
-import {
-  Puzzle,
-  Terminal,
-  Code,
-  Copy,
-  Check,
-  ExternalLink,
-  Layers,
-  Database,
-  Plus
-} from 'lucide-react';
+import { Copy, Check, ExternalLink } from 'lucide-react';
 
 const ExtensionsPage = () => {
   const [extensions, setExtensions] = useState([]);
@@ -25,6 +15,13 @@ const ExtensionsPage = () => {
     { code: 'PLUGIN', label: 'Extensions / Plugins' },
     { code: 'ENV_CONFIG', label: 'Cấu hình mẫu & Snippet' },
   ];
+
+  const categoryLabels = {
+    IDE: 'IDE',
+    LANGUAGE: 'Runtime',
+    PLUGIN: 'Plugin',
+    ENV_CONFIG: 'Config',
+  };
 
   const fetchExtensions = async () => {
     setLoading(true);
@@ -52,102 +49,144 @@ const ExtensionsPage = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="twp-page-enter space-y-6">
       {/* Header */}
-      <div>
-        <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-          Tiêu Chuẩn Kỹ Thuật & Mở Rộng Dự Án
+      <div className="space-y-1">
+        <h2 className="text-[24px] font-medium leading-8" style={{ color: 'var(--twp-text)' }}>
+          Tiêu chuẩn kỹ thuật & Môi trường
         </h2>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Quy chuẩn thống nhất về IDE, phiên bản ngôn ngữ lập trình, tiện ích mở rộng và lệnh cấu hình chuẩn cho toàn đội.
-        </p>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Note: Một số quy chuẩn có thể không cần thiết hoặc được thiết lập tùy theo IDE, nhiệm vụ và môi trường, không bắt buộc setup 100%!
+        <p className="text-[13px] leading-5 max-w-3xl" style={{ color: 'var(--twp-text-muted)' }}>
+          Quy chuẩn phiên bản IDE, ngôn ngữ, tiện ích mở rộng và lệnh cấu hình dùng chung cho nhóm. Các mục cài đặt có thể linh hoạt theo từng phân hệ phụ trách.
         </p>
       </div>
 
-      {/* Category Filter Pills */}
+      {/* Category Filter Strip */}
       <div className="flex flex-wrap items-center gap-2">
-        {categories.map((c) => (
-          <button
-            key={c.code}
-            onClick={() => setSelectedCategory(c.code)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${selectedCategory === c.code
-                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-              }`}
-          >
-            {c.label}
-          </button>
-        ))}
+        {categories.map((c) => {
+          const active = selectedCategory === c.code;
+          return (
+            <button
+              key={c.code}
+              onClick={() => setSelectedCategory(c.code)}
+              className="h-9 px-4 rounded-md text-[13px] font-medium border transition-colors duration-150"
+              style={
+                active
+                  ? {
+                      backgroundColor: 'var(--twp-accent)',
+                      color: 'var(--twp-accent-on)',
+                      borderColor: 'transparent',
+                    }
+                  : {
+                      backgroundColor: 'var(--twp-card)',
+                      color: 'var(--twp-text-2)',
+                      borderColor: 'var(--twp-line-strong)',
+                    }
+              }
+            >
+              {c.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Extension Cards Grid */}
       {loading ? (
-        <div className="py-16 text-center text-slate-400 text-xs">Đang tải danh sách tiêu chuẩn...</div>
+        <div className="py-16 text-center text-[13px]" style={{ color: 'var(--twp-text-muted)' }}>
+          Đang tải danh sách tiêu chuẩn
+        </div>
+      ) : extensions.length === 0 ? (
+        <div
+          className="twp-card py-12 text-center text-[13px]"
+          style={{ color: 'var(--twp-text-muted)' }}
+        >
+          Chưa có mục tiêu chuẩn nào trong nhóm này
+        </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {extensions.map((ext) => (
             <div
               key={ext.id}
-              className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between space-y-4 hover:shadow-md transition"
+              className="twp-card p-5 flex flex-col justify-between gap-4 transition-colors duration-150 hover:border-[var(--twp-line-strong)]"
             >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-50 text-indigo-700 border border-indigo-200">
-                    {ext.category}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="twp-code-tag">
+                    {categoryLabels[ext.category] || ext.category}
                   </span>
                   {ext.version && (
-                    <span className="text-[11px] font-mono font-semibold text-slate-500">
+                    <span
+                      className="text-[12px] font-mono twp-tabular"
+                      style={{ color: 'var(--twp-text-muted)' }}
+                    >
                       v{ext.version}
                     </span>
                   )}
                 </div>
 
-                <h4 className="font-bold text-slate-800 text-sm">{ext.itemName}</h4>
-                {ext.description && (
-                  <p className="text-xs text-slate-500 leading-relaxed">{ext.description}</p>
-                )}
+                <div className="space-y-1">
+                  <h4
+                    className="text-[15px] font-medium leading-6"
+                    style={{ color: 'var(--twp-text)' }}
+                  >
+                    {ext.itemName}
+                  </h4>
+                  {ext.description && (
+                    <p className="text-[13px] leading-5" style={{ color: 'var(--twp-text-2)' }}>
+                      {ext.description}
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div className="space-y-3 pt-2 border-t border-slate-100">
-                {/* Config Snippet with Copy Button */}
+              <div
+                className="space-y-3 pt-4 border-t"
+                style={{ borderColor: 'var(--twp-line)' }}
+              >
                 {ext.configSnippet && (
-                  <div className="relative bg-slate-900 text-slate-200 rounded-xl p-3 font-mono text-[11px]">
-                    <div className="flex items-center justify-between text-[10px] text-slate-400 mb-1">
-                      <span>Lệnh / Cấu hình mẫu</span>
+                  <div
+                    className="rounded-md p-3 border font-mono text-[12px]"
+                    style={{
+                      backgroundColor: '#141415',
+                      borderColor: 'rgba(237, 237, 237, 0.1)',
+                      color: '#EDEDED',
+                    }}
+                  >
+                    <div className="flex items-center justify-between text-[11px] text-[#85858B] mb-2">
+                      <span className="font-sans">Lệnh / Cấu hình mẫu</span>
                       <button
                         onClick={() => handleCopy(ext.id, ext.configSnippet)}
-                        className="flex items-center gap-1 text-slate-300 hover:text-white transition"
-                        title="Copy cấu hình"
+                        className="inline-flex items-center gap-1.5 text-[#A1A1A6] hover:text-[#EDEDED] transition-colors duration-150 font-sans"
+                        title="Sao chép cấu hình"
                       >
                         {copiedId === ext.id ? (
                           <>
-                            <Check className="w-3 h-3 text-emerald-400" />
-                            <span className="text-emerald-400 font-sans">Đã copy</span>
+                            <Check className="w-3.5 h-3.5 text-[#4CC38A]" strokeWidth={1.5} />
+                            <span className="text-[#4CC38A]">Đã sao chép</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3 h-3" />
-                            <span className="font-sans">Copy</span>
+                            <Copy className="w-3.5 h-3.5" strokeWidth={1.5} />
+                            <span>Sao chép</span>
                           </>
                         )}
                       </button>
                     </div>
-                    <pre className="overflow-x-auto whitespace-pre-wrap">{ext.configSnippet}</pre>
+                    <pre className="overflow-x-auto whitespace-pre-wrap leading-5 text-[#EDEDED]">
+                      {ext.configSnippet}
+                    </pre>
                   </div>
                 )}
 
-                {/* Reference Link */}
                 {ext.referenceUrl && (
                   <a
                     href={ext.referenceUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs text-indigo-600 hover:text-indigo-800 font-semibold"
+                    className="inline-flex items-center gap-1.5 text-[13px] font-medium hover:underline"
+                    style={{ color: 'var(--twp-accent-ink)' }}
                   >
-                    <span>Tài liệu tham chiếu chính thức</span>
-                    <ExternalLink className="w-3 h-3" />
+                    <span>Tài liệu tham chiếu</span>
+                    <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </a>
                 )}
               </div>

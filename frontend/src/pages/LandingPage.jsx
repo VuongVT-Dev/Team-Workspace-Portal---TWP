@@ -4,7 +4,31 @@ import { useAuth } from '../context/AuthContext';
 import ConstellationMesh from '../components/lucian/ConstellationMesh';
 import MagneticArrowButton from '../components/lucian/MagneticArrowButton';
 import LoginModalCard from '../components/auth/LoginModalCard';
-import { Layers, LogIn, ShieldCheck, Kanban, CalendarClock } from 'lucide-react';
+import { Layers, CheckCircle2, Clock, CalendarClock, ShieldCheck, Kanban } from 'lucide-react';
+
+const PREVIEW_TASKS = [
+  {
+    code: 'TWP-014',
+    title: 'Hoàn thiện API tính phần trăm tiến độ theo Phase',
+    owner: 'Minh Khoa',
+    status: 'Done',
+    dot: '#4CC38A',
+  },
+  {
+    code: 'TWP-015',
+    title: 'Kiểm tra phân quyền duyệt bài đúng Assigner',
+    owner: 'Gia Hân',
+    status: 'Reviewing',
+    dot: '#2DD4BF',
+  },
+  {
+    code: 'TWP-016',
+    title: 'Ghép lịch học tuần tìm ca rảnh chung của nhóm',
+    owner: 'Đức Anh',
+    status: 'Processing',
+    dot: '#6EA8FE',
+  },
+];
 
 const LandingPage = () => {
   const navigate = useNavigate();
@@ -22,11 +46,10 @@ const LandingPage = () => {
     window.cancelAnimationFrame(rafRef.current);
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const delay = withButtonDelay && !reducedMotion ? 260 : 0;
+    const delay = withButtonDelay && !reducedMotion ? 220 : 0;
 
     openTimerRef.current = window.setTimeout(() => {
       setModalPhase('opening');
-      // Two animation frames guarantee the browser paints the initial off-bottom transform before transitioning up
       rafRef.current = window.requestAnimationFrame(() => {
         rafRef.current = window.requestAnimationFrame(() => {
           setModalPhase('open');
@@ -49,7 +72,7 @@ const LandingPage = () => {
     setModalPhase('closing');
     closeTimerRef.current = window.setTimeout(() => {
       setModalPhase('closed');
-    }, 320);
+    }, 220);
   }, []);
 
   useEffect(() => {
@@ -83,7 +106,7 @@ const LandingPage = () => {
     }
     window.setTimeout(() => {
       navigate(targetPath);
-    }, 360);
+    }, 260);
   };
 
   const handleEnterApp = () => {
@@ -95,98 +118,293 @@ const LandingPage = () => {
   };
 
   return (
-    <div className="min-h-screen text-white flex flex-col relative overflow-hidden">
-      {/* Interactive Cursor-linked Constellation Mesh Background (Lucian #341) */}
+    <div
+      className="min-h-screen flex flex-col relative overflow-hidden"
+      style={{ backgroundColor: '#141415', color: '#EDEDED' }}
+    >
+      {/* Interactive Constellation Mesh Background (Lucian #341 — untouched) */}
       <ConstellationMesh fullscreen />
 
-      {/* Center Hero Section (gently recedes while Login Modal rises) */}
-      <main
-        className={`twp-landing-stage flex-1 flex flex-col items-center justify-center px-6 text-center relative z-10 ${isModalVisible ? 'is-receded' : ''
-          }`}
+      {/* Quiet Top Navigation */}
+      <header
+        className={`twp-landing-stage relative z-10 w-full max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between ${
+          isModalVisible ? 'is-receded' : ''
+        }`}
         aria-hidden={isModalVisible}
       >
-        <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-2xl shadow-indigo-500/30 mb-8 ring-4 ring-white/10">
-          <Layers className="w-10 h-10 text-white" />
-        </div>
-
-        <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold tracking-wider uppercase text-indigo-200 mb-5">
-          Internal Graduation Project Portal
-        </span>
-
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white max-w-4xl leading-tight">
-          Team Workspace Portal{' '}
-          <span className="bg-gradient-to-r from-indigo-400 via-violet-400 to-cyan-300 bg-clip-text text-transparent">
+        <div className="flex items-center gap-3">
+          <div
+            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+            style={{ backgroundColor: '#0F766E', color: '#FFFFFF' }}
+          >
+            <Layers className="w-4 h-4" strokeWidth={1.5} />
+          </div>
+          <span className="text-[16px] font-medium tracking-normal text-[#EDEDED]">
+            Team Workspace Portal
+          </span>
+          <span
+            className="hidden sm:inline-flex items-center px-2 py-0.5 rounded font-mono text-[12px] leading-4"
+            style={{
+              backgroundColor: 'rgba(237, 237, 237, 0.06)',
+              border: '1px solid rgba(237, 237, 237, 0.1)',
+              color: '#A1A1A6',
+            }}
+          >
             TWP
           </span>
-        </h1>
-
-        <p className="mt-5 text-sm sm:text-base text-slate-300 max-w-xl leading-relaxed">
-          Nếu một nỗ lực của bạn được ví như 1 một vì sao - Bầu trời của bạn có rực rỡ hay không? Câu trả lời nằm ở hành động của bạn.
-        </p>
-
-        {/* Primary Action Button (Lucian #002 Magnetic Arrow Button) */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          {isAuthenticated ? (
-            <>
-              <MagneticArrowButton
-                theme="dark"
-                label={`Vào Workspace (${user?.username})`}
-                activeLabel="Đang mở Workspace..."
-                onClick={handleEnterApp}
-              />
-              <button
-                type="button"
-                onClick={() => triggerOpenModal(false)}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm transition"
-              >
-                <LogIn className="w-4 h-4" />
-                <span>Đăng nhập tài khoản khác</span>
-              </button>
-            </>
-          ) : (
-            <MagneticArrowButton
-              theme="dark"
-              label="Đăng nhập"
-              activeLabel="Đang mở..."
-              onClick={() => triggerOpenModal(true)}
-            />
-          )}
         </div>
 
-        {/* Subtle Highlights */}
-        <div className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl w-full text-left">
-          <div className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-            <Kanban className="w-5 h-5 text-indigo-400 mb-2" />
-            <h3 className="text-xs font-bold text-white">Quy trình 5 trạng thái</h3>
-            <p className="text-[11px] text-slate-400 mt-1">
-              Back Log → Processing → Pending → Reviewing → Done với cảnh báo quá hạn tự động.
+        <div className="flex items-center gap-4">
+          {isAuthenticated ? (
+            <button
+              type="button"
+              onClick={() => triggerOpenModal(false)}
+              className="text-[14px] font-normal text-[#A1A1A6] hover:text-[#EDEDED] transition-colors duration-150"
+            >
+              Đổi tài khoản
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => triggerOpenModal(false)}
+              className="text-[14px] font-medium text-[#EDEDED] hover:text-[#5EEAD4] transition-colors duration-150"
+            >
+              Đăng nhập
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* Asymmetric Split Hero */}
+      <main
+        className={`twp-landing-stage flex-1 relative z-10 w-full max-w-[1280px] mx-auto px-6 py-12 lg:py-16 flex flex-col justify-center ${
+          isModalVisible ? 'is-receded' : ''
+        }`}
+        aria-hidden={isModalVisible}
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          {/* Left Column: Concrete Product Statement + Actions */}
+          <div className="lg:col-span-6 text-left space-y-6">
+            <h1 className="text-[36px] sm:text-[48px] lg:text-[52px] font-medium leading-[1.08] tracking-[-0.02em] text-[#EDEDED]">
+              Không gian điều phối đồ án cho nhóm 3–5 sinh viên
+            </h1>
+
+            <p className="text-[16px] sm:text-[18px] font-normal leading-7 text-[#A1A1A6] max-w-[34rem]">
+              Theo dõi tiến độ theo từng Phase, duyệt bài theo đúng người giao việc, ghép lịch học tìm giờ rảnh chung và lưu biên bản họp tập trung
+            </p>
+
+            {/* Primary + Optional Secondary Action */}
+            <div className="pt-2 flex flex-wrap items-center gap-4">
+              {isAuthenticated ? (
+                <>
+                  <MagneticArrowButton
+                    theme="dark"
+                    label={`Vào Workspace (${user?.username})`}
+                    activeLabel="Đang mở Workspace"
+                    onClick={handleEnterApp}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => triggerOpenModal(false)}
+                    className="h-11 px-4 rounded-lg text-[14px] font-medium text-[#EDEDED] border transition-colors duration-150 hover:bg-[#222225]"
+                    style={{
+                      backgroundColor: 'rgba(25, 25, 27, 0.85)',
+                      borderColor: 'rgba(237, 237, 237, 0.14)',
+                    }}
+                  >
+                    Đăng nhập tài khoản khác
+                  </button>
+                </>
+              ) : (
+                <MagneticArrowButton
+                  theme="dark"
+                  label="Đăng nhập"
+                  activeLabel="Đang mở"
+                  onClick={() => triggerOpenModal(true)}
+                />
+              )}
+            </div>
+
+            <p className="text-[13px] leading-5 text-[#85858B]">
+              Cổng nội bộ không mở đăng ký công khai · Tài khoản do Admin cấp sẵn
             </p>
           </div>
-          <div className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-            <ShieldCheck className="w-5 h-5 text-emerald-400 mb-2" />
-            <h3 className="text-xs font-bold text-white">Phân quyền chặt chẽ</h3>
-            <p className="text-[11px] text-slate-400 mt-1">
-              Phân tách rõ Admin, Team Leader, Co-Leader và Member thường.
+
+          {/* Right Column: Live Coded Product Preview Moment */}
+          <div className="lg:col-span-6">
+            <div
+              className="rounded-[10px] border overflow-hidden"
+              style={{
+                backgroundColor: 'rgba(25, 25, 27, 0.94)',
+                borderColor: 'rgba(237, 237, 237, 0.10)',
+                boxShadow: '0 16px 40px rgba(0, 0, 0, 0.45)',
+              }}
+            >
+              {/* Preview Window Bar */}
+              <div
+                className="px-5 py-3 border-b flex items-center justify-between"
+                style={{
+                  backgroundColor: 'rgba(15, 15, 16, 0.85)',
+                  borderColor: 'rgba(237, 237, 237, 0.08)',
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[12px] font-medium text-[#5EEAD4]">P2</span>
+                  <span className="text-[13px] font-medium text-[#EDEDED]">
+                    Giai đoạn 2 · Xây dựng hệ thống & Review
+                  </span>
+                </div>
+                <span className="font-mono text-[12px] twp-tabular text-[#A1A1A6]">
+                  10/03 – 31/03
+                </span>
+              </div>
+
+              {/* Preview Phase Progress Block */}
+              <div className="p-5 space-y-5">
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <div className="text-[12px] text-[#85858B]">Tiến độ tính theo Review & Done</div>
+                    <div className="mt-1 flex items-baseline gap-2">
+                      <span className="text-[32px] font-medium leading-none font-mono twp-tabular text-[#EDEDED]">
+                        67%
+                      </span>
+                      <span className="text-[13px] font-mono twp-tabular text-[#5EEAD4]">
+                        2/3 hoàn tất
+                      </span>
+                    </div>
+                  </div>
+                  <div className="text-right text-[12px] text-[#A1A1A6] font-mono twp-tabular">
+                    <div>Assigner duyệt</div>
+                    <div className="text-[#85858B]">4 thành viên</div>
+                  </div>
+                </div>
+
+                {/* Single-accent progress track */}
+                <div
+                  className="w-full h-2 rounded-full overflow-hidden"
+                  style={{ backgroundColor: '#222225' }}
+                >
+                  <div
+                    className="h-full rounded-full"
+                    style={{ width: '67%', backgroundColor: '#14B8A6' }}
+                  />
+                </div>
+
+                {/* Task Rows inside Preview */}
+                <div
+                  className="divide-y rounded-md border overflow-hidden"
+                  style={{
+                    borderColor: 'rgba(237, 237, 237, 0.08)',
+                    backgroundColor: '#141415',
+                  }}
+                >
+                  {PREVIEW_TASKS.map((item) => (
+                    <div
+                      key={item.code}
+                      className="px-4 py-3 flex items-center justify-between gap-3"
+                      style={{ borderColor: 'rgba(237, 237, 237, 0.06)' }}
+                    >
+                      <div className="min-w-0 flex items-center gap-3">
+                        <span
+                          className="shrink-0 px-1.5 py-0.5 rounded font-mono text-[12px] text-[#EDEDED]"
+                          style={{
+                            backgroundColor: '#222225',
+                            border: '1px solid rgba(237, 237, 237, 0.08)',
+                            borderBottomColor: 'rgba(45, 212, 191, 0.35)',
+                          }}
+                        >
+                          {item.code}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[13px] font-medium text-[#EDEDED] truncate">
+                            {item.title}
+                          </div>
+                          <div className="text-[12px] text-[#85858B]">{item.owner}</div>
+                        </div>
+                      </div>
+                      <span className="shrink-0 inline-flex items-center gap-2 text-[12px] font-mono text-[#A1A1A6]">
+                        <span
+                          className="w-2 h-2 rounded-full"
+                          style={{ backgroundColor: item.dot }}
+                        />
+                        {item.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Compact Schedule Strip */}
+                <div
+                  className="px-4 py-3 rounded-md border flex items-center justify-between gap-3 text-[12px]"
+                  style={{
+                    backgroundColor: 'rgba(20, 184, 166, 0.08)',
+                    borderColor: 'rgba(45, 212, 191, 0.22)',
+                  }}
+                >
+                  <div className="flex items-center gap-2 text-[#EDEDED]">
+                    <Clock className="w-4 h-4 text-[#5EEAD4] shrink-0" strokeWidth={1.5} />
+                    <span>Khung giờ cả nhóm cùng rảnh gần nhất</span>
+                  </div>
+                  <span className="font-mono font-medium twp-tabular text-[#5EEAD4] shrink-0">
+                    Thứ 5 · 15:30 – 17:45
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Quiet 3-column Capabilities Strip */}
+        <div
+          className="mt-12 pt-8 border-t grid grid-cols-1 md:grid-cols-3 gap-8 text-left"
+          style={{ borderColor: 'rgba(237, 237, 237, 0.08)' }}
+        >
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-[#EDEDED]">
+              <Kanban className="w-4 h-4 text-[#85858B] shrink-0" strokeWidth={1.5} />
+              <h2 className="text-[14px] font-medium">Quy trình 5 trạng thái</h2>
+            </div>
+            <p className="text-[13px] leading-5 text-[#A1A1A6]">
+              Back Log, Processing, Pending, Reviewing và Done kèm cảnh báo quá hạn theo hai cấp độ
             </p>
           </div>
-          <div className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-            <CalendarClock className="w-5 h-5 text-amber-400 mb-2" />
-            <h3 className="text-xs font-bold text-white">Lịch học & Cuộc họp</h3>
-            <p className="text-[11px] text-slate-400 mt-1">
-              Tìm giờ rảnh chung từ thời khóa biểu, tạo lịch họp và đồng bộ môi trường.
+
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-[#EDEDED]">
+              <ShieldCheck className="w-4 h-4 text-[#85858B] shrink-0" strokeWidth={1.5} />
+              <h2 className="text-[14px] font-medium">Phân quyền duyệt rõ ràng</h2>
+            </div>
+            <p className="text-[13px] leading-5 text-[#A1A1A6]">
+              Chỉ người tạo công việc mới có quyền nhận xét và duyệt hoàn thành trong bảng tiến độ Phase
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-[#EDEDED]">
+              <CalendarClock className="w-4 h-4 text-[#85858B] shrink-0" strokeWidth={1.5} />
+              <h2 className="text-[14px] font-medium">Thời khóa biểu & Biên bản họp</h2>
+            </div>
+            <p className="text-[13px] leading-5 text-[#A1A1A6]">
+              Đối chiếu lịch học tuần để lọc ca rảnh chung, lưu ghi chú họp và thống kê thời gian tham dự
             </p>
           </div>
         </div>
       </main>
 
       <footer
-        className={`twp-landing-stage py-5 text-center text-[11px] text-slate-500 relative z-10 ${isModalVisible ? 'is-receded' : ''
-          }`}
+        className={`twp-landing-stage relative z-10 w-full max-w-[1280px] mx-auto px-6 py-5 border-t flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#85858B] ${
+          isModalVisible ? 'is-receded' : ''
+        }`}
+        style={{ borderColor: 'rgba(237, 237, 237, 0.08)' }}
       >
-        © 2026 Team Workspace Portal TWP — Nơi bạn biết rõ khả năng của mình
+        <span>© 2026 Team Workspace Portal TWP</span>
+        <span className="inline-flex items-center gap-1.5">
+          <CheckCircle2 className="w-3.5 h-3.5 text-[#85858B]" strokeWidth={1.5} />
+          <span>Hồ sơ tối giản Privacy-First</span>
+        </span>
       </footer>
 
-      {/* Rising Login Modal over the live Constellation Mesh */}
+      {/* Rising Login Modal over Constellation Mesh */}
       {isModalMounted && (
         <div
           className={`twp-login-backdrop ${isModalVisible ? 'is-open' : ''} ${isModalClosing ? 'is-closing' : ''}`}

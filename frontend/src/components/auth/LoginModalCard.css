@@ -1,17 +1,16 @@
-/* Smooth rise-up-from-bottom transitions for TWP Login Modal & standalone LoginPage */
+/* Disciplined rise transition for TWP Login Modal & standalone LoginPage
+   Single easing curve: cubic-bezier(0.22, 1, 0.36, 1) */
 
 .twp-landing-stage {
   transition:
-    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 420ms ease,
-    filter 420ms ease;
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
 }
 
 .twp-landing-stage.is-receded {
-  transform: scale(0.965) translateY(-12px);
-  opacity: 0.42;
-  filter: blur(2px);
+  transform: scale(0.99);
+  opacity: 0.45;
   pointer-events: none;
   user-select: none;
 }
@@ -24,13 +23,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: 16px;
   overflow-y: auto;
-  background: rgba(6, 8, 18, 0.56);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(15, 15, 16, 0.64);
   opacity: 0;
-  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .twp-login-backdrop.is-open {
@@ -39,65 +36,59 @@
 
 .twp-login-backdrop.is-closing {
   opacity: 0;
-  transition: opacity 280ms ease-in;
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Modal Sheet rising smoothly from the bottom */
+/* Modal Sheet rising cleanly by 12px */
 .twp-login-sheet {
   width: 100%;
-  max-width: 28rem; /* max-w-md */
+  max-width: 28rem;
   margin: auto;
   opacity: 0;
-  transform: translate3d(0, 180px, 0) scale(0.96);
+  transform: translate3d(0, 12px, 0);
   transition:
-    transform 560ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
 }
 
 .twp-login-backdrop.is-open .twp-login-sheet {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 .twp-login-backdrop.is-closing .twp-login-sheet {
   opacity: 0;
-  transform: translate3d(0, 120px, 0) scale(0.97);
+  transform: translate3d(0, 8px, 0);
   transition:
-    transform 300ms cubic-bezier(0.4, 0, 1, 1),
-    opacity 240ms ease-in;
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Standalone /login page entrance from bottom */
 @keyframes twpLoginRiseUp {
   0% {
     opacity: 0;
-    transform: translate3d(0, 160px, 0) scale(0.96);
+    transform: translate3d(0, 12px, 0);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .twp-login-rise-standalone {
-  animation: twpLoginRiseUp 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: twpLoginRiseUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 
-/* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .twp-landing-stage,
   .twp-login-backdrop,
   .twp-login-sheet {
-    transition-duration: 120ms !important;
+    transition-duration: 1ms !important;
   }
 
-  .twp-landing-stage.is-receded {
-    transform: none;
-    filter: none;
-  }
-
+  .twp-landing-stage.is-receded,
   .twp-login-sheet,
   .twp-login-backdrop.is-closing .twp-login-sheet {
     transform: none;

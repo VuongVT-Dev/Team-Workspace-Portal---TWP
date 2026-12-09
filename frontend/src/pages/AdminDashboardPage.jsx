@@ -25,12 +25,11 @@ import {
   CheckCircle2,
   Clock,
   AlertTriangle,
-  Users,
-  TrendingUp,
   Eye,
   Filter,
   Inbox,
   Zap,
+  ArrowRight,
 } from 'lucide-react';
 
 const AdminDashboardPage = () => {
@@ -78,244 +77,254 @@ const AdminDashboardPage = () => {
       ? recentTasks
       : recentTasks.filter((t) => t.status === statusFilter);
 
+  const overdueTotal = (dashboard?.overdueRedTasks ?? 0) + (dashboard?.overdueYellowTasks ?? 0);
+
   const kpiSkeleton = (
-    <div className="space-y-3 py-0.5">
-      <div className="flex items-center justify-between">
-        <SkeletonBone className="w-24 h-3.5" />
-        <SkeletonBone className="w-8 h-8 rounded-lg" />
-      </div>
-      <div className="flex items-baseline gap-2">
-        <SkeletonBone className="w-16 h-8" />
-        <SkeletonBone className="w-20 h-3" />
-      </div>
-      <SkeletonBone className="w-full h-2 rounded-full" />
+    <div className="space-y-3 py-1">
+      <SkeletonBone className="w-24 h-3.5" />
+      <SkeletonBone className="w-16 h-8" />
+      <SkeletonBone className="w-32 h-3" />
     </div>
   );
 
   return (
-    <div className="space-y-6">
-      {/* Header & Quick Actions */}
+    <div className="twp-page-enter space-y-6">
+      {/* Header & Actions (1 primary + quiet secondaries) */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wider mb-1">
-            Admin Control Center
-          </span>
-          <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-            Admin Dashboard — Team Workspace Portal TWP
+        <div className="space-y-1">
+          <h2 className="text-[24px] font-medium leading-8" style={{ color: 'var(--twp-text)' }}>
+            Tổng quan dự án
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Theo dõi tổng quan tiến độ Phase, hiệu suất thành viên và cảnh báo công việc trễ hạn
+          <p className="text-[13px] leading-5" style={{ color: 'var(--twp-text-muted)' }}>
+            Tiến độ từng giai đoạn, phân bổ khối lượng thành viên và danh sách công việc trễ hạn
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setIsTaskModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-sm transition"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Tạo Task</span>
+          <button onClick={() => setIsTaskModalOpen(true)} className="twp-btn-primary">
+            <Plus className="w-4 h-4" strokeWidth={1.5} />
+            <span>Tạo task</span>
           </button>
-          <button
-            onClick={() => setIsPhaseModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-sm transition"
-          >
-            <Layers className="w-3.5 h-3.5" />
+          <button onClick={() => setIsPhaseModalOpen(true)} className="twp-btn-secondary">
+            <Layers className="w-4 h-4" style={{ color: 'var(--twp-text-muted)' }} strokeWidth={1.5} />
             <span>Tạo Phase</span>
           </button>
-          <button
-            onClick={() => navigate('/admin/members')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-xs font-bold shadow-sm transition"
-          >
-            <UserPlus className="w-3.5 h-3.5" />
-            <span>Tạo Member</span>
+          <button onClick={() => navigate('/admin/members')} className="twp-btn-secondary">
+            <UserPlus className="w-4 h-4" style={{ color: 'var(--twp-text-muted)' }} strokeWidth={1.5} />
+            <span>Thành viên</span>
           </button>
-          <button
-            onClick={fetchDashboard}
-            disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold shadow-sm transition"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <button onClick={fetchDashboard} disabled={loading} className="twp-btn-secondary">
+            <RefreshCw
+              className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`}
+              style={{ color: 'var(--twp-text-muted)' }}
+              strokeWidth={1.5}
+            />
             <span>Làm mới</span>
           </button>
         </div>
       </div>
 
-      {/* KPI Summary Cards with Lucian #439 Crossfade Skeleton */}
+      {/* KPI Summary Cards — Numbers Only, Consistent Height (Lucian #439 Crossfade Skeleton) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div className="twp-card p-5">
           <SkeletonCrossfade loading={loading} delay="0s" skeleton={kpiSkeleton}>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Tiến độ tổng thể</span>
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <TrendingUp className="w-4 h-4" />
-              </div>
+            <div className="text-[13px] font-normal" style={{ color: 'var(--twp-text-muted)' }}>
+              Tiến độ tổng thể
             </div>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-black text-slate-900">
-                {dashboard?.overallProgressPercentage ?? 0}%
-              </span>
-              <span className="text-xs font-medium text-emerald-600">
-                ({dashboard?.doneTasks ?? 0}/{dashboard?.totalTasks ?? 0} DONE)
-              </span>
+            <div
+              className="mt-2 text-[32px] font-medium leading-none font-mono twp-tabular"
+              style={{ color: 'var(--twp-accent-ink)' }}
+            >
+              {dashboard?.overallProgressPercentage ?? 0}%
             </div>
-            <div className="mt-3 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
-              <div
-                className="bg-gradient-to-r from-indigo-500 to-emerald-500 h-2 rounded-full transition-all duration-500"
-                style={{ width: `${dashboard?.overallProgressPercentage ?? 0}%` }}
-              />
+            <div
+              className="mt-3 text-[12px] font-mono twp-tabular"
+              style={{ color: 'var(--twp-text-2)' }}
+            >
+              {dashboard?.doneTasks ?? 0}/{dashboard?.totalTasks ?? 0} công việc hoàn tất
             </div>
           </SkeletonCrossfade>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <SkeletonCrossfade loading={loading} delay=".08s" skeleton={kpiSkeleton}>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Chờ & Đang Review</span>
-              <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                <Clock className="w-4 h-4" />
-              </div>
+        <div className="twp-card p-5">
+          <SkeletonCrossfade loading={loading} delay=".06s" skeleton={kpiSkeleton}>
+            <div className="text-[13px] font-normal" style={{ color: 'var(--twp-text-muted)' }}>
+              Chờ & Đang review
             </div>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-black text-indigo-600">
-                {dashboard?.pendingReviewTasks ?? 0}
-              </span>
-              <span className="text-xs text-slate-400">tasks Pending/Reviewing</span>
+            <div
+              className="mt-2 text-[32px] font-medium leading-none font-mono twp-tabular"
+              style={{ color: 'var(--twp-text)' }}
+            >
+              {dashboard?.pendingReviewTasks ?? 0}
             </div>
-            <p className="mt-2 text-[11px] text-slate-500">
-              Processing: <strong>{dashboard?.processingTasks ?? 0}</strong> · Back Log:{' '}
-              <strong>{dashboard?.backlogTasks ?? 0}</strong>
-            </p>
+            <div
+              className="mt-3 text-[12px] font-mono twp-tabular"
+              style={{ color: 'var(--twp-text-2)' }}
+            >
+              Processing {dashboard?.processingTasks ?? 0} · Back Log {dashboard?.backlogTasks ?? 0}
+            </div>
           </SkeletonCrossfade>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-rose-200 shadow-sm">
-          <SkeletonCrossfade loading={loading} delay=".16s" skeleton={kpiSkeleton}>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-rose-600">Cảnh báo trễ hạn</span>
-              <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-                <AlertTriangle className="w-4 h-4" />
-              </div>
+        <div
+          className="twp-card p-5"
+          style={{
+            borderColor: overdueTotal > 0 ? 'var(--twp-danger-line)' : 'var(--twp-line)',
+          }}
+        >
+          <SkeletonCrossfade loading={loading} delay=".12s" skeleton={kpiSkeleton}>
+            <div className="text-[13px] font-normal" style={{ color: 'var(--twp-text-muted)' }}>
+              Cảnh báo trễ hạn
             </div>
-            <div className="mt-2 flex items-baseline gap-3">
-              <span className="text-3xl font-black text-rose-600">
-                {(dashboard?.overdueRedTasks ?? 0) + (dashboard?.overdueYellowTasks ?? 0)}
+            <div
+              className="mt-2 text-[32px] font-medium leading-none font-mono twp-tabular"
+              style={{ color: overdueTotal > 0 ? 'var(--twp-danger)' : 'var(--twp-text)' }}
+            >
+              {overdueTotal}
+            </div>
+            <div
+              className="mt-3 text-[12px] font-mono twp-tabular flex items-center gap-3"
+              style={{ color: 'var(--twp-text-2)' }}
+            >
+              <span style={{ color: 'var(--twp-danger)' }}>
+                Đỏ: {dashboard?.overdueRedTasks ?? 0}
               </span>
-              <div className="text-[11px] space-x-1.5">
-                <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">
-                  Đỏ: {dashboard?.overdueRedTasks ?? 0}
-                </span>
-                <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">
-                  Vàng: {dashboard?.overdueYellowTasks ?? 0}
-                </span>
-              </div>
+              <span aria-hidden="true" style={{ color: 'var(--twp-text-muted)' }}>
+                ·
+              </span>
+              <span style={{ color: 'var(--twp-warning)' }}>
+                Vàng: {dashboard?.overdueYellowTasks ?? 0}
+              </span>
             </div>
-            <p className="mt-2 text-[11px] text-slate-500">
-              Đỏ: Backlog/Processing · Vàng: Pending/Reviewing
-            </p>
           </SkeletonCrossfade>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <SkeletonCrossfade loading={loading} delay=".22s" skeleton={kpiSkeleton}>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Nhân sự & Giai đoạn</span>
-              <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                <Users className="w-4 h-4" />
-              </div>
+        <div className="twp-card p-5">
+          <SkeletonCrossfade loading={loading} delay=".18s" skeleton={kpiSkeleton}>
+            <div className="text-[13px] font-normal" style={{ color: 'var(--twp-text-muted)' }}>
+              Nhân sự & Giai đoạn
             </div>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-3xl font-black text-slate-900">
-                {dashboard?.totalMembers ?? 0}
-              </span>
-              <span className="text-xs text-slate-500">thành viên</span>
+            <div
+              className="mt-2 text-[32px] font-medium leading-none font-mono twp-tabular"
+              style={{ color: 'var(--twp-text)' }}
+            >
+              {dashboard?.totalMembers ?? 0}
             </div>
-            <p className="mt-2 text-[11px] text-slate-500">
-              Đang vận hành <strong>{dashboard?.totalPhases ?? 0}</strong> giai đoạn (Phases)
-            </p>
+            <div
+              className="mt-3 text-[12px] font-mono twp-tabular"
+              style={{ color: 'var(--twp-text-2)' }}
+            >
+              Thành viên · {dashboard?.totalPhases ?? 0} giai đoạn đang mở
+            </div>
           </SkeletonCrossfade>
         </div>
       </div>
 
-      {/* Phase Progress + Overdue Warnings */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Phase Progress */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
-              <Layers className="w-4 h-4 text-indigo-600" />
-              <span>Tiến Độ Theo Giai Đoạn (Phase)</span>
-            </h3>
+      {/* Asymmetric Split: Wide Phase Progress (7 cols) + Compact Overdue Queue (5 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Phase Progress (Main Visualization Moment) */}
+        <div className="lg:col-span-7 twp-card p-6 space-y-5">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h3 className="text-[15px] font-medium leading-6" style={{ color: 'var(--twp-text)' }}>
+                Tiến độ theo giai đoạn (Phase)
+              </h3>
+              <p className="text-[12px] mt-0.5" style={{ color: 'var(--twp-text-muted)' }}>
+                Tỷ lệ hoàn thành chỉ cộng khi công việc đạt Review hoặc Done
+              </p>
+            </div>
             <button
               onClick={() => navigate('/workspace')}
-              className="text-xs font-semibold text-indigo-600 hover:underline"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium hover:underline shrink-0"
+              style={{ color: 'var(--twp-accent-ink)' }}
             >
-              Xem Workspace →
+              <span>Mở Workspace</span>
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
             </button>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             {loading ? (
               [0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="ux p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5"
-                  aria-hidden="true"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="space-y-1.5 flex-1">
-                      <div className="flex items-center gap-2">
-                        <SkeletonBone className="w-5 h-5 rounded shrink-0" />
-                        <SkeletonBone className="w-3/4 h-3.5" />
-                      </div>
-                      <SkeletonBone className="w-32 h-2.5" />
+                <div key={i} className="ux twp-raised p-4 space-y-3" aria-hidden="true">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-2 flex-1">
+                      <SkeletonBone className="w-2/3 h-4" />
+                      <SkeletonBone className="w-32 h-3" />
                     </div>
-                    <div className="space-y-1 shrink-0">
-                      <SkeletonBone className="w-10 h-5 ml-auto" />
-                      <SkeletonBone className="w-16 h-2.5" />
-                    </div>
+                    <SkeletonBone className="w-12 h-6" />
                   </div>
                   <SkeletonBone className="w-full h-2 rounded-full" />
                 </div>
               ))
+            ) : phases.length === 0 ? (
+              <div
+                className="py-10 text-center text-[13px]"
+                style={{ color: 'var(--twp-text-muted)' }}
+              >
+                Chưa có giai đoạn nào được thiết lập
+              </div>
             ) : (
               phases.map((phase, idx) => (
                 <div
                   key={phase.id}
-                  style={{ '--d': `${idx * 0.08}s` }}
-                  className="u439-enter p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2"
+                  style={{ '--d': `${idx * 0.06}s` }}
+                  className="u439-enter twp-raised p-4 space-y-3"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
-                          {phase.displayOrder}
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="twp-code-tag">P{phase.displayOrder}</span>
+                        <span
+                          className="text-[14px] font-medium leading-5"
+                          style={{ color: 'var(--twp-text)' }}
+                        >
+                          {phase.name}
                         </span>
-                        <span className="font-bold text-xs text-slate-800">{phase.name}</span>
                       </div>
-                      <p className="text-[11px] text-slate-400 font-mono mt-1">
+                      <p
+                        className="text-[12px] font-mono twp-tabular"
+                        style={{ color: 'var(--twp-text-muted)' }}
+                      >
                         {formatDateVN(phase.startDate)} – {formatDateVN(phase.endDate)}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="text-lg font-black text-indigo-600">{phase.progressPercentage}%</span>
-                      <span className="block text-[10px] text-slate-500">
-                        {phase.doneTasks}/{phase.totalTasks} DONE
+                      <span
+                        className="text-[20px] font-medium font-mono twp-tabular leading-6"
+                        style={{ color: 'var(--twp-accent-ink)' }}
+                      >
+                        {phase.progressPercentage}%
+                      </span>
+                      <span
+                        className="block text-[12px] font-mono twp-tabular"
+                        style={{ color: 'var(--twp-text-muted)' }}
+                      >
+                        {phase.doneTasks}/{phase.totalTasks} hoàn tất
                       </span>
                     </div>
                   </div>
 
-                  <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                  <div
+                    className="w-full h-2 rounded-full overflow-hidden"
+                    style={{ backgroundColor: 'var(--twp-card)', border: '1px solid var(--twp-line)' }}
+                  >
                     <div
-                      className="bg-gradient-to-r from-indigo-500 to-emerald-500 h-2 rounded-full transition-all duration-500"
-                      style={{ width: `${phase.progressPercentage}%` }}
+                      className="h-full rounded-full transition-[transform] duration-300 origin-left"
+                      style={{
+                        backgroundColor: 'var(--twp-accent)',
+                        transform: `scaleX(${Math.max(0, Math.min(100, phase.progressPercentage || 0)) / 100})`,
+                      }}
                     />
                   </div>
 
                   {phase.overdueTasks > 0 && (
-                    <div className="text-[11px] text-rose-600 font-semibold flex items-center gap-1">
-                      <AlertTriangle className="w-3 h-3" />
-                      <span>{phase.overdueTasks} task đang vượt End Date chưa Done</span>
+                    <div
+                      className="text-[12px] font-medium flex items-center gap-1.5"
+                      style={{ color: 'var(--twp-danger)' }}
+                    >
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                      <span>{phase.overdueTasks} công việc vượt hạn chưa hoàn tất</span>
                     </div>
                   )}
                 </div>
@@ -324,88 +333,113 @@ const AdminDashboardPage = () => {
           </div>
         </div>
 
-        {/* Warning Tasks */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-rose-600" />
-              <span>Task Chậm Tiến Độ (Warning)</span>
-            </h3>
-            <span className="text-[11px] font-semibold text-slate-500">
-              {loading ? '...' : `${warningTasks.length} cảnh báo`}
+        {/* Warning Tasks Queue */}
+        <div className="lg:col-span-5 twp-card p-6 space-y-4 flex flex-col">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-[15px] font-medium leading-6" style={{ color: 'var(--twp-text)' }}>
+                Công việc chậm tiến độ
+              </h3>
+              <p className="text-[12px] mt-0.5" style={{ color: 'var(--twp-text-muted)' }}>
+                Ưu tiên xử lý các thẻ quá hạn
+              </p>
+            </div>
+            <span
+              className="font-mono text-[12px] twp-tabular"
+              style={{ color: 'var(--twp-text-muted)' }}
+            >
+              {loading ? '—' : `${warningTasks.length} cảnh báo`}
             </span>
           </div>
 
           {loading ? (
-            <div className="space-y-2.5">
+            <div className="space-y-3">
               {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="ux p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2"
-                  aria-hidden="true"
-                >
+                <div key={i} className="ux twp-raised p-3 space-y-2" aria-hidden="true">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <SkeletonBone className="w-14 h-4 rounded" />
-                      <SkeletonBone className="w-20 h-4 rounded" />
-                      <SkeletonBone className="w-16 h-4 rounded" />
-                    </div>
+                    <SkeletonBone className="w-20 h-4" />
                     <SkeletonBone className="w-20 h-3.5" />
                   </div>
                   <SkeletonBone className="w-5/6 h-3.5" />
-                  <div className="flex items-center justify-between">
-                    <SkeletonBone className="w-32 h-3" />
-                    <SkeletonBone className="w-14 h-3" />
-                  </div>
+                  <SkeletonBone className="w-32 h-3" />
                 </div>
               ))}
             </div>
           ) : warningTasks.length === 0 ? (
-            <div className="py-12 text-center text-emerald-600 text-xs font-medium bg-emerald-50/50 rounded-xl border border-emerald-200">
-              <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-emerald-500" />
-              Tuyệt vời! Không có task nào bị trễ hạn.
+            <div
+              className="flex-1 py-12 px-4 rounded-md border text-center flex flex-col items-center justify-center gap-2"
+              style={{
+                backgroundColor: 'var(--twp-positive-soft)',
+                borderColor: 'var(--twp-positive-line)',
+                color: 'var(--twp-positive)',
+              }}
+            >
+              <CheckCircle2 className="w-5 h-5" strokeWidth={1.5} />
+              <span className="text-[13px] font-medium">Không có công việc trễ hạn</span>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
               {warningTasks.map((task, idx) => {
                 const warn = getWarningInfo(task);
                 const statusMeta = getStatusMeta(task.status);
                 return (
                   <div
                     key={task.id}
-                    style={{ '--d': `${idx * 0.08}s` }}
+                    style={{
+                      '--d': `${idx * 0.05}s`,
+                      backgroundColor: 'var(--twp-card)',
+                      borderColor: warn?.cardBorderColor || 'var(--twp-line)',
+                    }}
                     onClick={() => setSelectedTask(task)}
-                    className={`u439-enter p-3 rounded-xl border cursor-pointer hover:shadow-md transition ${
-                      warn?.level === 'YELLOW'
-                        ? 'bg-amber-50/60 border-amber-300'
-                        : 'bg-rose-50/60 border-rose-300'
-                    }`}
+                    className="u439-enter p-3 rounded-md border cursor-pointer transition-colors duration-150 hover:bg-[var(--twp-raised)] space-y-2"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-mono text-[11px] font-bold text-indigo-700">
-                            {task.taskCode}
-                          </span>
-                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${warn?.badgeClass}`}>
-                            {warn?.label}
-                          </span>
-                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${statusMeta.badge}`}>
-                            {statusMeta.label}
-                          </span>
-                        </div>
-                        <p className="text-xs font-bold text-slate-800 mt-1 line-clamp-1">
-                          {task.title}
-                        </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="twp-code-tag">{task.taskCode}</span>
+                        <span
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[11px] font-medium"
+                          style={warn?.badgeStyle}
+                        >
+                          {warn?.shortLabel}
+                        </span>
+                        <span
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[11px] font-medium"
+                          style={statusMeta.badgeStyle}
+                        >
+                          {statusMeta.label}
+                        </span>
                       </div>
-                      <span className="text-[11px] font-mono font-bold text-slate-700 shrink-0">
-                        Hạn: {formatDateVN(task.endDate)}
+                      <span
+                        className="text-[12px] font-mono twp-tabular shrink-0"
+                        style={{ color: warn?.dateColor || 'var(--twp-text-muted)' }}
+                      >
+                        {formatDateVN(task.endDate)}
                       </span>
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-slate-600">
-                      <span>Người nhận: <strong>{task.assignee?.fullName || 'Chưa nhận'}</strong></span>
-                      <span className="text-indigo-600 font-semibold inline-flex items-center gap-1">
-                        <Eye className="w-3 h-3" /> Chi tiết
+
+                    <p
+                      className="text-[13px] font-medium leading-5 line-clamp-1"
+                      style={{ color: 'var(--twp-text)' }}
+                    >
+                      {task.title}
+                    </p>
+
+                    <div
+                      className="flex items-center justify-between text-[12px]"
+                      style={{ color: 'var(--twp-text-muted)' }}
+                    >
+                      <span>
+                        Người nhận:{' '}
+                        <span style={{ color: 'var(--twp-text-2)' }}>
+                          {task.assignee?.fullName || 'Chưa nhận'}
+                        </span>
+                      </span>
+                      <span
+                        className="inline-flex items-center gap-1 font-medium"
+                        style={{ color: 'var(--twp-accent-ink)' }}
+                      >
+                        <Eye className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        <span>Chi tiết</span>
                       </span>
                     </div>
                   </div>
@@ -417,77 +451,136 @@ const AdminDashboardPage = () => {
       </div>
 
       {/* Member Workload Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div className="twp-card overflow-hidden">
+        <div
+          className="px-6 py-4 border-b flex items-center justify-between gap-4"
+          style={{ borderColor: 'var(--twp-line)' }}
+        >
           <div>
-            <h3 className="font-bold text-slate-800 text-sm">Thống Kê Khối Lượng Công Việc Theo Thành Viên</h3>
-            <p className="text-xs text-slate-400">Giúp Admin cân đối công việc và theo dõi hiệu suất từng người</p>
+            <h3 className="text-[15px] font-medium leading-6" style={{ color: 'var(--twp-text)' }}>
+              Khối lượng công việc theo thành viên
+            </h3>
+            <p className="text-[12px] mt-0.5" style={{ color: 'var(--twp-text-muted)' }}>
+              Số lượng công việc phân bổ theo trạng thái của từng thành viên
+            </p>
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left border-collapse text-[13px]">
             <thead>
-              <tr className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                <th className="py-3 px-4">Thành viên</th>
-                <th className="py-3 px-3">Vai trò</th>
-                <th className="py-3 px-3 text-center">Tổng nhận</th>
-                <th className="py-3 px-3 text-center">Back Log</th>
-                <th className="py-3 px-3 text-center">Processing</th>
-                <th className="py-3 px-3 text-center">Pending</th>
-                <th className="py-3 px-3 text-center">Reviewing</th>
-                <th className="py-3 px-3 text-center">Done</th>
-                <th className="py-3 px-3 text-center">Trễ hạn</th>
+              <tr
+                className="border-b text-[12px] font-medium"
+                style={{
+                  backgroundColor: 'var(--twp-raised)',
+                  borderColor: 'var(--twp-line)',
+                  color: 'var(--twp-text-muted)',
+                }}
+              >
+                <th className="py-3 px-4 font-medium">Thành viên</th>
+                <th className="py-3 px-3 font-medium">Vai trò</th>
+                <th className="py-3 px-3 text-right font-medium">Tổng nhận</th>
+                <th className="py-3 px-3 text-right font-medium">Back Log</th>
+                <th className="py-3 px-3 text-right font-medium">Processing</th>
+                <th className="py-3 px-3 text-right font-medium">Pending</th>
+                <th className="py-3 px-3 text-right font-medium">Reviewing</th>
+                <th className="py-3 px-3 text-right font-medium">Done</th>
+                <th className="py-3 px-4 text-right font-medium">Trễ hạn</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y" style={{ borderColor: 'var(--twp-line)' }}>
               {loading ? (
                 <TableRowsSkeleton columns={9} rows={5} />
               ) : (
                 memberWorkloads.map((row, idx) => (
                   <tr
                     key={row.user.id}
-                    style={{ '--d': `${idx * 0.05}s` }}
-                    className="u439-enter hover:bg-slate-50/70"
+                    style={{ '--d': `${idx * 0.04}s`, borderColor: 'var(--twp-line)' }}
+                    className="u439-enter transition-colors duration-150 hover:bg-[var(--twp-raised)]"
                   >
                     <td className="py-3 px-4">
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-3">
                         <img
-                          src={row.user.avatarUrl || `https://api.dicebear.com/7.x/bottts/svg?seed=${row.user.username}`}
+                          src={
+                            row.user.avatarUrl ||
+                            `https://api.dicebear.com/7.x/bottts/svg?seed=${row.user.username}`
+                          }
                           alt={row.user.fullName}
-                          className="w-8 h-8 rounded-full bg-slate-100 object-cover"
+                          className="w-8 h-8 rounded-full object-cover border shrink-0"
+                          style={{
+                            backgroundColor: 'var(--twp-raised)',
+                            borderColor: 'var(--twp-line)',
+                          }}
                         />
                         <div>
-                          <p className="font-bold text-slate-800">{row.user.fullName}</p>
-                          <p className="text-[10px] font-mono text-slate-400">{row.user.studentCode} · @{row.user.username}</p>
+                          <div className="font-medium" style={{ color: 'var(--twp-text)' }}>
+                            {row.user.fullName}
+                          </div>
+                          <div
+                            className="text-[12px] font-mono twp-tabular"
+                            style={{ color: 'var(--twp-text-muted)' }}
+                          >
+                            {row.user.studentCode} · @{row.user.username}
+                          </div>
                         </div>
                       </div>
                     </td>
                     <td className="py-3 px-3">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                        row.user.role === 'ADMIN'
-                          ? 'bg-amber-100 text-amber-800'
-                          : row.user.teamRole === 'TEAM_LEADER'
-                          ? 'bg-indigo-100 text-indigo-800'
-                          : row.user.teamRole === 'CO_LEADER'
-                          ? 'bg-cyan-100 text-cyan-800'
-                          : 'bg-slate-100 text-slate-600'
-                      }`}>
-                        {row.user.role === 'ADMIN' ? 'ADMIN' : TEAM_ROLE_LABELS[row.user.teamRole] || 'Member'}
+                      <span className="twp-badge">
+                        {row.user.role === 'ADMIN'
+                          ? 'Admin'
+                          : TEAM_ROLE_LABELS[row.user.teamRole] || 'Member'}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-center font-bold text-slate-800">{row.totalAssigned}</td>
-                    <td className="py-3 px-3 text-center text-slate-500">{row.backlogCount}</td>
-                    <td className="py-3 px-3 text-center text-blue-600 font-semibold">{row.processingCount}</td>
-                    <td className="py-3 px-3 text-center text-amber-600 font-semibold">{row.pendingCount}</td>
-                    <td className="py-3 px-3 text-center text-indigo-600 font-semibold">{row.reviewingCount}</td>
-                    <td className="py-3 px-3 text-center text-emerald-600 font-bold">{row.doneCount}</td>
-                    <td className="py-3 px-3 text-center">
+                    <td
+                      className="py-3 px-3 text-right font-mono twp-tabular font-medium"
+                      style={{ color: 'var(--twp-text)' }}
+                    >
+                      {row.totalAssigned}
+                    </td>
+                    <td
+                      className="py-3 px-3 text-right font-mono twp-tabular"
+                      style={{ color: 'var(--twp-text-muted)' }}
+                    >
+                      {row.backlogCount}
+                    </td>
+                    <td
+                      className="py-3 px-3 text-right font-mono twp-tabular"
+                      style={{ color: 'var(--twp-text-2)' }}
+                    >
+                      {row.processingCount}
+                    </td>
+                    <td
+                      className="py-3 px-3 text-right font-mono twp-tabular"
+                      style={{ color: 'var(--twp-text-2)' }}
+                    >
+                      {row.pendingCount}
+                    </td>
+                    <td
+                      className="py-3 px-3 text-right font-mono twp-tabular"
+                      style={{ color: 'var(--twp-accent-ink)' }}
+                    >
+                      {row.reviewingCount}
+                    </td>
+                    <td
+                      className="py-3 px-3 text-right font-mono twp-tabular font-medium"
+                      style={{ color: 'var(--twp-positive)' }}
+                    >
+                      {row.doneCount}
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono twp-tabular">
                       {row.overdueCount > 0 ? (
-                        <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[11px]">
+                        <span
+                          className="inline-flex items-center px-2 py-0.5 rounded-md border text-[12px] font-medium"
+                          style={{
+                            backgroundColor: 'var(--twp-danger-soft)',
+                            color: 'var(--twp-danger)',
+                            borderColor: 'var(--twp-danger-line)',
+                          }}
+                        >
                           {row.overdueCount}
                         </span>
                       ) : (
-                        <span className="text-slate-300">0</span>
+                        <span style={{ color: 'var(--twp-text-muted)' }}>0</span>
                       )}
                     </td>
                   </tr>
@@ -498,12 +591,21 @@ const AdminDashboardPage = () => {
         </div>
       </div>
 
-      {/* Recent Tasks Quick Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-bold text-slate-800 text-sm">Danh Sách Công Việc Toàn Hệ Thống</h3>
-          <div className="flex items-center gap-2 text-xs">
-            <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+      {/* All System Tasks Table */}
+      <div className="twp-card overflow-hidden">
+        <div
+          className="px-6 py-4 border-b flex flex-wrap items-center justify-between gap-3"
+          style={{ borderColor: 'var(--twp-line)' }}
+        >
+          <h3 className="text-[15px] font-medium leading-6" style={{ color: 'var(--twp-text)' }}>
+            Danh sách công việc toàn hệ thống
+          </h3>
+          <div className="flex items-center gap-2 text-[13px]">
+            <Filter
+              className="w-4 h-4 shrink-0"
+              style={{ color: 'var(--twp-text-muted)' }}
+              strokeWidth={1.5}
+            />
             <LucianDropdown
               value={statusFilter}
               onChange={(val) => setStatusFilter(val)}
@@ -522,21 +624,38 @@ const AdminDashboardPage = () => {
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left border-collapse text-[13px]">
             <thead>
-              <tr className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
-                <th className="py-2.5 px-4">Mã Task</th>
-                <th className="py-2.5 px-4">Tên Task</th>
-                <th className="py-2.5 px-3">Loại</th>
-                <th className="py-2.5 px-3">Người tạo</th>
-                <th className="py-2.5 px-3">Người nhận</th>
-                <th className="py-2.5 px-3">End Date</th>
-                <th className="py-2.5 px-3">Trạng thái</th>
+              <tr
+                className="border-b text-[12px] font-medium"
+                style={{
+                  backgroundColor: 'var(--twp-raised)',
+                  borderColor: 'var(--twp-line)',
+                  color: 'var(--twp-text-muted)',
+                }}
+              >
+                <th className="py-3 px-4 font-medium">Mã task</th>
+                <th className="py-3 px-4 font-medium">Tên công việc</th>
+                <th className="py-3 px-3 font-medium">Loại</th>
+                <th className="py-3 px-3 font-medium">Người giao</th>
+                <th className="py-3 px-3 font-medium">Người nhận</th>
+                <th className="py-3 px-3 font-medium">Hạn chót</th>
+                <th className="py-3 px-4 font-medium">Trạng thái</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y" style={{ borderColor: 'var(--twp-line)' }}>
               {loading ? (
                 <TableRowsSkeleton columns={7} rows={5} />
+              ) : filteredRecentTasks.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan="7"
+                    className="py-10 text-center text-[13px]"
+                    style={{ color: 'var(--twp-text-muted)' }}
+                  >
+                    Không có công việc phù hợp bộ lọc
+                  </td>
+                </tr>
               ) : (
                 filteredRecentTasks.map((task, idx) => {
                   const typeMeta = getTaskTypeMeta(task.taskType);
@@ -545,31 +664,45 @@ const AdminDashboardPage = () => {
                   return (
                     <tr
                       key={task.id}
-                      style={{ '--d': `${idx * 0.04}s` }}
+                      style={{ '--d': `${idx * 0.03}s`, borderColor: 'var(--twp-line)' }}
                       onClick={() => setSelectedTask(task)}
-                      className="u439-enter hover:bg-slate-50 cursor-pointer"
+                      className="u439-enter cursor-pointer transition-colors duration-150 hover:bg-[var(--twp-raised)]"
                     >
-                      <td className="py-3 px-4 font-mono font-bold text-indigo-600">{task.taskCode}</td>
-                      <td className="py-3 px-4 font-semibold text-slate-800 max-w-xs truncate">
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className="twp-code-tag">{task.taskCode}</span>
+                      </td>
+                      <td
+                        className="py-3 px-4 font-medium max-w-xs truncate"
+                        style={{ color: 'var(--twp-text)' }}
+                      >
                         {task.title}
                       </td>
-                      <td className="py-3 px-3">
-                        <span className={`px-2 py-0.5 rounded border text-[10px] font-semibold ${typeMeta.color}`}>
-                          {typeMeta.label}
-                        </span>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <span className="twp-badge">{typeMeta.label}</span>
                       </td>
-                      <td className="py-3 px-3 text-slate-600">{task.assigner?.fullName}</td>
-                      <td className="py-3 px-3 text-slate-700 font-medium">
-                        {task.assignee?.fullName || <span className="text-slate-400 italic">Chưa nhận</span>}
+                      <td className="py-3 px-3 whitespace-nowrap" style={{ color: 'var(--twp-text-2)' }}>
+                        {task.assigner?.fullName}
                       </td>
-                      <td className="py-3 px-3 font-mono">
-                        <span className={warn ? warn.dateClass : 'text-slate-600'}>
+                      <td className="py-3 px-3 whitespace-nowrap" style={{ color: 'var(--twp-text)' }}>
+                        {task.assignee?.fullName || (
+                          <span style={{ color: 'var(--twp-text-muted)' }}>Chưa nhận</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 font-mono text-[12px] twp-tabular whitespace-nowrap">
+                        <span style={{ color: warn ? warn.dateColor : 'var(--twp-text-2)' }}>
                           {formatDateVN(task.endDate)}
                         </span>
                       </td>
-                      <td className="py-3 px-3">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${statusMeta.badge}`}>
-                          {statusMeta.label}
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span
+                          className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[12px] font-medium"
+                          style={statusMeta.badgeStyle}
+                        >
+                          <span
+                            className="w-1.5 h-1.5 rounded-full"
+                            style={{ backgroundColor: statusMeta.dotColor }}
+                          />
+                          <span>{statusMeta.label}</span>
                         </span>
                       </td>
                     </tr>

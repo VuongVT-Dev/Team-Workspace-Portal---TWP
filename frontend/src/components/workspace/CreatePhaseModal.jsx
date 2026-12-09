@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { workspaceApi } from '../../api/workspaceApi';
-import { X, Plus, AlertCircle } from 'lucide-react';
+import { X, AlertCircle } from 'lucide-react';
 
 const CreatePhaseModal = ({ isOpen, onClose, onCreated }) => {
   const [name, setName] = useState('');
@@ -33,108 +33,123 @@ const CreatePhaseModal = ({ isOpen, onClose, onCreated }) => {
       setName('');
       setDescription('');
     } catch (err) {
-      setError(err.response?.data?.message || 'Không thể tạo Phase. Bạn phải có quyền ADMIN.');
+      setError(err.response?.data?.message || 'Không thể tạo Phase. Chỉ tài khoản Admin mới có quyền này.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
-              <Plus className="w-4 h-4" />
-            </div>
-            <h3 className="font-bold text-slate-800 text-base">Thiết Lập Phase Mới (Admin)</h3>
+    <div className="twp-modal-backdrop">
+      <div className="twp-modal max-w-md">
+        <div
+          className="px-6 py-4 border-b flex items-center justify-between"
+          style={{
+            backgroundColor: 'var(--twp-raised)',
+            borderColor: 'var(--twp-line)',
+          }}
+        >
+          <div>
+            <h3 className="text-[15px] font-medium" style={{ color: 'var(--twp-text)' }}>
+              Thiết lập Phase mới
+            </h3>
+            <p className="text-[12px] mt-0.5" style={{ color: 'var(--twp-text-muted)' }}>
+              Dành cho quản trị viên
+            </p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-            <X className="w-5 h-5" />
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors duration-150 hover:bg-[var(--twp-card)]"
+            style={{ color: 'var(--twp-text-muted)' }}
+            aria-label="Đóng"
+          >
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
         {error && (
-          <div className="m-6 mb-0 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+          <div
+            className="mx-6 mt-4 p-3 rounded-lg border text-[13px] flex items-start gap-2"
+            style={{
+              backgroundColor: 'var(--twp-danger-soft)',
+              borderColor: 'var(--twp-danger-line)',
+              color: 'var(--twp-danger)',
+            }}
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
             <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Tên Phase *</label>
+            <label className="twp-label">Tên Phase *</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
-              placeholder="VD: Giai đoạn 4: Nghiệm thu & Bảo vệ đồ án"
+              className="twp-input"
+              placeholder="Ví dụ: Giai đoạn 4 — Nghiệm thu và bảo vệ đồ án"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Mô tả mục tiêu</label>
+            <label className="twp-label">Mô tả mục tiêu</label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
-              placeholder="Mô tả phạm vi và mục tiêu nghiệm thu của giai đoạn..."
+              className="twp-textarea"
+              placeholder="Phạm vi và tiêu chí nghiệm thu của giai đoạn"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Thứ tự hiển thị</label>
+            <label className="twp-label">Thứ tự hiển thị</label>
             <input
               type="number"
               value={displayOrder}
               onChange={(e) => setDisplayOrder(e.target.value)}
               min="1"
               required
-              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+              className="twp-input font-mono twp-tabular"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Start Date *</label>
+              <label className="twp-label">Ngày bắt đầu *</label>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 required
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+                className="twp-input font-mono twp-tabular"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">End Date *</label>
+              <label className="twp-label">Ngày kết thúc *</label>
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 required
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+                className="twp-input font-mono twp-tabular"
               />
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition"
-            >
+          <div
+            className="pt-4 border-t flex items-center justify-end gap-2"
+            style={{ borderColor: 'var(--twp-line)' }}
+          >
+            <button type="button" onClick={onClose} className="twp-btn-secondary">
               Hủy
             </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md shadow-indigo-600/30 transition disabled:opacity-50"
-            >
-              {loading ? 'Đang tạo...' : 'Lưu Phase'}
+            <button type="submit" disabled={loading} className="twp-btn-primary">
+              {loading ? 'Đang tạo' : 'Lưu Phase'}
             </button>
           </div>
         </form>

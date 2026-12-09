@@ -19,8 +19,11 @@ const ProtectedRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="h-screen w-screen flex items-center justify-center bg-slate-900 text-white text-xs">
-        Đang khởi động Team Workspace Portal TWP...
+      <div
+        className="h-screen w-screen flex items-center justify-center text-[13px]"
+        style={{ backgroundColor: 'var(--twp-bg)', color: 'var(--twp-text-2)' }}
+      >
+        Đang tải Team Workspace Portal
       </div>
     );
   }

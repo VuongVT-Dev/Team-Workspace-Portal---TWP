@@ -25,49 +25,70 @@ const MyTasksTab = ({ tasks, loading = false, onRefresh, onSelectTask }) => {
 
   if (!loading && (!tasks || tasks.length === 0)) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
-        <div className="w-12 h-12 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
-          <Calendar className="w-6 h-6" />
+      <div className="twp-card p-12 text-center space-y-2">
+        <div
+          className="w-10 h-10 rounded-lg flex items-center justify-center mx-auto mb-3 border"
+          style={{
+            backgroundColor: 'var(--twp-raised)',
+            borderColor: 'var(--twp-line)',
+            color: 'var(--twp-text-muted)',
+          }}
+        >
+          <Calendar className="w-4 h-4" strokeWidth={1.5} />
         </div>
-        <h4 className="text-sm font-semibold text-slate-700">Chưa có công việc nào được giao cho bạn</h4>
-        <p className="text-xs text-slate-400 mt-1">
-          Hãy chuyển sang tab "Bảng công việc & Nhận Task" để bấm nút "Nhận Task" cho các công việc đang mở.
-        </p>
-        <p className="text-xs text-slate-400 mt-1">
-          Note: Đừng lười biếng
+        <h4 className="text-[14px] font-medium" style={{ color: 'var(--twp-text)' }}>
+          Chưa có công việc nào được giao cho bạn
+        </h4>
+        <p className="text-[13px] max-w-md mx-auto" style={{ color: 'var(--twp-text-muted)' }}>
+          Chuyển sang tab Bảng công việc & Nhận task để nhận các công việc đang mở của nhóm
         </p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+    <div className="twp-card overflow-hidden">
+      <div
+        className="px-6 py-4 border-b flex items-center justify-between gap-4"
+        style={{ borderColor: 'var(--twp-line)' }}
+      >
         <div>
-          <h3 className="font-bold text-slate-800 text-sm">Danh Sách Công Việc Của Tôi</h3>
-          <p className="text-xs text-slate-400">
-            Nhấn vào từng dòng để xem mô tả chi tiết, tệp đính kèm và lưu ý
+          <h3 className="text-[14px] font-medium leading-5" style={{ color: 'var(--twp-text)' }}>
+            Danh sách công việc của tôi
+          </h3>
+          <p className="text-[12px] leading-4 mt-1" style={{ color: 'var(--twp-text-muted)' }}>
+            Chọn một dòng để xem mô tả, tệp đính kèm và ghi chú kỹ thuật
           </p>
         </div>
-        <span className="text-xs font-semibold px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-lg">
+        <span
+          className="font-mono text-[12px] twp-tabular"
+          style={{ color: 'var(--twp-text-muted)' }}
+        >
           {tasks.length} công việc
         </span>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse text-xs">
+        <table className="w-full text-left border-collapse text-[13px]">
           <thead>
-            <tr className="bg-slate-50/80 text-slate-600 font-semibold border-b border-slate-200/80">
-              <th className="py-3 px-4 w-24">Mã Task</th>
-              <th className="py-3 px-4 min-w-[220px]">Tên Task & Mô tả</th>
-              <th className="py-3 px-3">Loại</th>
-              <th className="py-3 px-3">Người tạo</th>
-              <th className="py-3 px-3">Start – End Date</th>
-              <th className="py-3 px-3">Cảnh báo</th>
-              <th className="py-3 px-4 w-48">Trạng thái & Thao tác</th>
+            <tr
+              className="border-b text-[12px] font-medium"
+              style={{
+                backgroundColor: 'var(--twp-raised)',
+                borderColor: 'var(--twp-line)',
+                color: 'var(--twp-text-muted)',
+              }}
+            >
+              <th className="py-3 px-4 w-28 font-medium">Mã task</th>
+              <th className="py-3 px-4 min-w-[240px] font-medium">Công việc</th>
+              <th className="py-3 px-3 font-medium">Loại</th>
+              <th className="py-3 px-3 font-medium">Người giao</th>
+              <th className="py-3 px-3 font-medium">Thời gian</th>
+              <th className="py-3 px-3 font-medium">Tiến độ hạn</th>
+              <th className="py-3 px-4 w-52 font-medium">Trạng thái</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y" style={{ borderColor: 'var(--twp-line)' }}>
             {loading ? (
               <TableRowsSkeleton columns={7} rows={4} />
             ) : (
@@ -78,57 +99,79 @@ const MyTasksTab = ({ tasks, loading = false, onRefresh, onSelectTask }) => {
                 return (
                   <tr
                     key={task.id}
-                    style={{ '--d': `${idx * 0.05}s` }}
+                    style={{
+                      '--d': `${idx * 0.04}s`,
+                      borderColor: 'var(--twp-line)',
+                    }}
                     onClick={() => onSelectTask && onSelectTask(task)}
-                    className="u439-enter hover:bg-slate-50/70 transition cursor-pointer"
+                    className="u439-enter cursor-pointer transition-colors duration-150 hover:bg-[var(--twp-raised)]"
                   >
-                    <td className="py-3 px-4 font-mono font-bold text-indigo-600 whitespace-nowrap">
-                      {task.taskCode}
+                    <td className="py-3 px-4 whitespace-nowrap">
+                      <span className="twp-code-tag">{task.taskCode}</span>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-bold text-slate-800 flex items-center gap-1.5">
+                      <div
+                        className="font-medium flex items-center gap-2"
+                        style={{ color: 'var(--twp-text)' }}
+                      >
                         <span>{task.title}</span>
                         {task.attachmentUrl && (
-                          <Paperclip className="w-3.5 h-3.5 text-indigo-500 shrink-0" title="Có tệp đính kèm" />
+                          <Paperclip
+                            className="w-3.5 h-3.5 shrink-0"
+                            style={{ color: 'var(--twp-text-muted)' }}
+                            strokeWidth={1.5}
+                            title="Có tệp đính kèm"
+                          />
                         )}
                       </div>
-                      {task.phaseName && (
-                        <span className="block text-[10px] text-indigo-500 font-medium mt-0.5">
-                          {task.phaseName}
-                        </span>
-                      )}
-                      {task.description && (
-                        <span className="block text-[11px] text-slate-400 line-clamp-1 mt-0.5">
-                          {task.description}
-                        </span>
-                      )}
+                      <div
+                        className="flex items-center gap-2 text-[12px] mt-0.5"
+                        style={{ color: 'var(--twp-text-muted)' }}
+                      >
+                        {task.phaseName && (
+                          <span style={{ color: 'var(--twp-accent-ink)' }}>{task.phaseName}</span>
+                        )}
+                        {task.phaseName && task.description && <span aria-hidden="true">·</span>}
+                        {task.description && <span className="line-clamp-1">{task.description}</span>}
+                      </div>
                     </td>
-                    <td className="py-3 px-3">
-                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${typeMeta.color}`}>
-                        {typeMeta.label}
-                      </span>
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      <span className="twp-badge">{typeMeta.label}</span>
                     </td>
-                    <td className="py-3 px-3 text-slate-600 whitespace-nowrap">
-                      {task.assigner?.fullName || '-'}
+                    <td
+                      className="py-3 px-3 whitespace-nowrap"
+                      style={{ color: 'var(--twp-text-2)' }}
+                    >
+                      {task.assigner?.fullName || '—'}
                     </td>
-                    <td className="py-3 px-3 font-mono whitespace-nowrap">
-                      <div className="text-[11px] text-slate-500">{formatDateVN(task.startDate)}</div>
-                      <div className={warn ? warn.dateClass : 'text-[11px] text-slate-700 font-semibold'}>
+                    <td className="py-3 px-3 font-mono text-[12px] twp-tabular whitespace-nowrap">
+                      <div style={{ color: 'var(--twp-text-muted)' }}>
+                        {formatDateVN(task.startDate)}
+                      </div>
+                      <div style={{ color: warn ? warn.dateColor : 'var(--twp-text)' }}>
                         → {formatDateVN(task.endDate)}
                       </div>
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
                       {warn ? (
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold ${warn.badgeClass}`}>
-                          <AlertTriangle className="w-3 h-3" />
-                          {warn.label}
+                        <span
+                          className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[12px] font-medium"
+                          style={warn.badgeStyle}
+                        >
+                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                          <span>{warn.label}</span>
                         </span>
                       ) : (
-                        <span className="text-[11px] text-emerald-600 font-medium">Đúng tiến độ</span>
+                        <span
+                          className="text-[12px] font-medium"
+                          style={{ color: 'var(--twp-positive)' }}
+                        >
+                          Đúng tiến độ
+                        </span>
                       )}
                     </td>
                     <td className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-2">
                         <StatusDropdown
                           task={task}
                           currentUser={currentUser}
@@ -136,23 +179,31 @@ const MyTasksTab = ({ tasks, loading = false, onRefresh, onSelectTask }) => {
                           onChangeStatus={(newStatus) => handleStatusChange(task.id, newStatus)}
                         />
 
-                        {/* Quick workflow transition buttons */}
                         {task.status === 'BACKLOG' && (
                           <button
                             onClick={(e) => handleStatusChange(task.id, 'PROCESSING', e)}
-                            className="p-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition shrink-0"
-                            title="Bắt đầu làm (Chuyển sang Processing)"
+                            className="w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 transition-colors duration-150 hover:bg-[var(--twp-hover)]"
+                            style={{
+                              backgroundColor: 'var(--twp-card)',
+                              borderColor: 'var(--twp-line-strong)',
+                              color: 'var(--twp-text)',
+                            }}
+                            title="Bắt đầu thực hiện (Processing)"
                           >
-                            <Play className="w-3.5 h-3.5" />
+                            <Play className="w-3.5 h-3.5" strokeWidth={1.5} />
                           </button>
                         )}
                         {task.status === 'PROCESSING' && (
                           <button
                             onClick={(e) => handleStatusChange(task.id, 'PENDING', e)}
-                            className="p-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition shrink-0"
-                            title="Hoàn thành task (Chuyển sang Pending chờ Review)"
+                            className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-150"
+                            style={{
+                              backgroundColor: 'var(--twp-accent)',
+                              color: 'var(--twp-accent-on)',
+                            }}
+                            title="Nộp bài chờ duyệt (Pending)"
                           >
-                            <Send className="w-3.5 h-3.5" />
+                            <Send className="w-3.5 h-3.5" strokeWidth={1.5} />
                           </button>
                         )}
                       </div>
