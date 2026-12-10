@@ -464,7 +464,16 @@ const MeetingPage = () => {
               </form>
             </div>
           </div>
-        ) : null}
+        ) : (
+          <div className="lg:col-span-8 twp-card p-10 flex flex-col items-center justify-center text-center space-y-2">
+            <h4 className="text-[14px] font-medium" style={{ color: 'var(--twp-text)' }}>
+              Chưa có buổi họp nào được chọn
+            </h4>
+            <p className="text-[13px]" style={{ color: 'var(--twp-text-muted)' }}>
+              Tạo buổi họp mới để lưu biên bản Markdown và ghi nhận logtime tham dự của nhóm
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Modal Tạo Buổi Họp Mới */}

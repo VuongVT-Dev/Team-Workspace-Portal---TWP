@@ -138,6 +138,17 @@ const ProgressReviewTab = ({
       <div className="space-y-4">
         {loading ? (
           <PhaseCardSkeleton count={2} />
+        ) : phases.length === 0 ? (
+          <div className="twp-card p-10 text-center space-y-2">
+            <h4 className="text-[14px] font-medium" style={{ color: 'var(--twp-text)' }}>
+              Chưa có giai đoạn (Phase) nào
+            </h4>
+            <p className="text-[13px]" style={{ color: 'var(--twp-text-muted)' }}>
+              {currentUser?.role === 'ADMIN'
+                ? 'Bấm Tạo Phase mới để thiết lập giai đoạn đầu tiên cho dự án'
+                : 'Chờ Admin thiết lập các giai đoạn của dự án'}
+            </p>
+          </div>
         ) : (
           phases.map((phase, idx) => {
             const isExpanded = expandedPhases[phase.id] !== false;
